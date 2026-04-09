@@ -50,9 +50,8 @@ targets = {
 }
 
 def run_target(target):
-    """""Run PySR for specific target formula."""
-    print(f"
-{'='*60}")
+    """Run PySR for specific target formula."""
+    print(f"\n{'='*60}")
     print(f"=== PySR Blind Test: {target} ===")
     print(f"Note: {targets[target].get('note', 'N/A')}")
 
@@ -69,7 +68,7 @@ def run_target(target):
     Y_true = eval(target_formula_str)
 
     # Add small noise to prevent degeneracy
-    Y_exp = Y_true * (1 + 0.02 * (2 * np.random.rand(n_samples) - 1))
+    Y_noisy = Y_true * (1 + 0.02 * (2 * np.random.rand(n_samples) - 1))
 
     # Simple 80/20 split
     train_size = int(n_samples * 0.8)
@@ -80,11 +79,15 @@ def run_target(target):
         e_samples[:train_size],
         ])
 
+    Y_train = Y_noisy[:train_size]
+
     X_test = np.column_stack([
         phi_samples[train_size:],
         pi_samples[train_size:],
         e_samples[train_size:],
         ])
+
+    Y_test = Y_noisy[train_size:]
 
     print(f"Training samples: {train_size}")
     print(f"Features: φ (x0), π (x1), e (x2)")
@@ -99,13 +102,11 @@ def run_target(target):
         populations=100,
         model_selection="best",
         random_state=42,
-        early_stopping=True,
         )
 
     print("Training PySR...")
     model.fit(X_train, Y_train)
-    print("
-Evaluating...")
+    print("\nEvaluating...")
 
     Y_pred = model.predict(X_test)
     best_idx = np.argmin(np.abs(Y_pred - Y_test))
@@ -113,17 +114,16 @@ Evaluating...")
     error_pct = abs(Y_pred_best - Y_test[best_idx]) / Y_test[best_idx] * 100
 
     eq = model.get_best()
-    print(f"
-Best equation: {eq}")
+    print(f"\nBest equation: {eq}")
     print(f"Predicted: {Y_pred_best:.15f}")
     print(f"Target:     {Y_test[best_idx]:.15f}")
-    print(f"Error:       {error_pct:.6f}%""" )
+    print(f"Error:       {error_pct:.6f}%")
     print()
 
     # Structural analysis - check for expected pattern
     eq_str = str(eq)
 
-    print(f"Equation: {eq_str}""")
+    print(f"Equation: {eq_str}")
 
     # Check for expected pattern: 3*GAMMA*PHI/PI
     has_3 = "3" in eq_str
@@ -132,7 +132,7 @@ Best equation: {eq}")
 
     print(f"Contains '3': {has_3}")
     print(f"Contains 'GAMMA': {has_gamma}")
-    print(f"Contains '/': {has_div}""" )
+    print(f"Contains '/': {has_div}")
 
     if has_3 and has_gamma and has_div:
         print("✅ EXCELLENT: PySR found exact Trinity structure!")
