@@ -4,6 +4,8 @@ This file is the **repository entry point** for humans and coding agents. It sum
 
 ---
 
+**Language distribution** (exact, from `find -name`): **25,448 `.t27` specs** (primary source of truth, 63.8% of all source files), **4,052 Rust** files (compiler, backend, tools), **4,926 Python** files (corpus, benchmarks, tools), **1,578 C** files (FPGA, formal, simulation), **1,111 Zig** files (codegen, generated backends). All foreign code is subject to the "Only t27" gate budget (40 added lines per file, 80 per PR, never more added than deleted).
+
 ## 1. Read first (constitutional stack)
 
 | Order | File | Role |

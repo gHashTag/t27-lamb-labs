@@ -1,38 +1,21 @@
+# dependabot.yml for t27
+# See dependabot docs at https://github.com/blog/2502-github-security-updates
+
 version: 2
 updates:
-
-  # Rust workspace dependencies
+  # Enable version updates for cargo crates
   - package-ecosystem: "cargo"
     directory: "/"
     schedule:
       interval: "weekly"
-      day: "monday"
-      time: "09:00"
+      time: "04:00"
     open-pull-requests-limit: 5
-    commit-message:
-      prefix: "chore(deps)"
-      include: "scope"
-    labels:
-      - "dependencies"
-      - "rust"
-    ignore:
-      # Ignore major version updates for critical crates
-      - dependency-name: "serde"
-        update-types: ["version-update:semver-major"]
-      - dependency-name: "serde_json"
-        update-types: ["version-update:semver-major"]
-
-  # GitHub Actions
+    reviewers:
+      - gHashTag
+  # Enable version updates for github actions
   - package-ecosystem: "github-actions"
-    directory: "/"
+    directory: "/.github/workflows"
     schedule:
-      interval: "monthly"
-      day: "tuesday"
-      time: "09:00"
-    open-pull-requests-limit: 3
-    commit-message:
-      prefix: "chore(ci)"
-      include: "scope"
-    labels:
-      - "dependencies"
-      - "ci"
+      interval: "weekly"
+      time: "04:00"
+    open-pull-requests-limit: 5
