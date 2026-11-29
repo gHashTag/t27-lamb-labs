@@ -18,6 +18,7 @@ Published artifacts: **Golden Ruler** numeric-format catalog with bit-exact conf
 | B1 | Binary-weight datapaths | SIMULATION_READY |
 | t27c | `.t27` compiler | ACTIVE |
 | Open FPGA | Yosys / nextpnr-xilinx / bitstream tooling | PARTIALLY_PROVEN |
+| IGLA coder | Trained codegen checkpoint + honest 30-task A/B eval | EVAL_MEASURED (1/30 full_pass) |
 
 B1 is **SIMULATION_READY**, not **PROVEN**. Golden model, `.t27` spec, Verilog generation, and Icarus conformance pass bit-exact. PnR and own-bitstream are **BLOCKED** pending chipdb resolution. See `evidence/CHIPDB_PNR_BLOCKER.md`.
 
@@ -35,6 +36,35 @@ This runs:
 - Icarus bit-exact conformance
 
 Expected: all stages PASS.
+
+## Trained model: IGLA coder (honest A/B eval)
+
+A small trained code-generation checkpoint exists and is measured on the frozen 30-task bank (`TASKS_VERSION=1`, pinned at master `6a6bc3fc`). This is **not** a Lamb-Labs-scale 1-bit LLM — it is a small checkpoint with an honest measurement and a clear improvement program.
+
+| Artifact | Value |
+|---|---|
+| Checkpoint | `igla-coder-v8-gpu.pt` (GPU-trained) |
+| SHA-256 | `8c49b4eaa63e77045be9cd85779f47dd56a4e7e4d58ce023d657bd668d00e1d9` |
+| Dataset | corpus-v8: 721 real + 1,676 synth = 2,397 pairs (synth v4: kept 1,676 / rejected 4) |
+| Eval bank | 30 tasks × 2 arms (baseline greedy vs stop-close), per-task evidence + raw compiler logs |
+
+### Measured results
+
+| Arm | full_pass | Verdict breakdown |
+|---|---|---|
+| Baseline (greedy, 512B) | **0 / 30** | 30 BLOCKED (parse-breaking trailing junk) |
+| Stop-close | **1 / 30** | 1 PASS, 5 FAIL (semantic), 24 BLOCKED (structure) |
+
+Diagnosis: the checkpoint is not degenerate and emits correct bodies; failures are **structural** (unbalanced blocks, trailing junk, no EOS supervision) rather than semantic capacity. Full corpus expansion alone did not improve full_pass.
+
+### Next levers (P0)
+
+1. Grammar/template-constrained decoding (removes the 24 structural BLOCKED)
+2. Corpus-v9: EOS after final brace + post-EOS masking + multi-line if/else synth families (built, awaiting retrain)
+3. Structural eval metrics: `parse_valid`, `compile_ok`, `semantic_pass`, `eos_hit`, `trailing_junk`
+4. B1 quantizer + weight exporter — first real checkpoint → B1 → RTL bridge
+
+Evidence lives in the t27 anchor worktree under `build/anchor/igla-v1/` (`gpu-eval-v8-{base,stopclose}/logs/score-30.json`, `t27c-raw/`, corpus manifests).
 
 ## Open-source FPGA pipeline (Vivado-free)
 
@@ -129,7 +159,7 @@ GOLDEN checkpoint
 
 | Step | Status | Evidence |
 |---|---|---|
-| Trained checkpoint → B1 weights | NOT_STARTED | No quantization code yet |
+| Trained checkpoint → B1 weights | NOT_STARTED | Checkpoint exists (sha256 `8c49b4ea…`); no quantization code yet |
 | B1 weights → .t27 spec | NOT_STARTED | No export code yet |
 | .t27 spec → Verilog | NOT_STARTED | Awaits .t27 array/loop lowering |
 | Verilog → Icarus bit-exact | NOT_STARTED | Awaits generated RTL |
