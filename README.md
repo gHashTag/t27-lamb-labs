@@ -8,6 +8,8 @@ The project separates three concerns:
 2. **B1 binary-weight track** — binary weights `{-1, +1}` hardcoded into silicon, aligned with Lamb Labs' hardcoded-AI-model thesis.
 3. **Open-source FPGA pipeline** — Vivado-free flow: `.t27` → Verilog → yosys → nextpnr-xilinx → prjxray/fasm2frames → xc7frames2bit → `.bit`, targeting Artix-7 XC7A200T (AX7203).
 
+Published artifacts: **Golden Ruler** numeric-format catalog with bit-exact conformance packs (FP8/BF16/MXFP4/Microscaling, incl. TNF ladder) — [arXiv:2606.09686](https://arxiv.org/abs/2606.09686), cross-validated against ml_dtypes 0.5.4.
+
 ## Tracks
 
 | Track | Purpose | Status |
@@ -86,8 +88,7 @@ No fake PROVEN claims. No bitstream claim without real artifact.
 ├── bitstream/             # .bit artifacts
 ├── evidence/              # Evidence artifacts
 ├── scripts/               # regress_all.sh, fpga_open_all.sh, manifest.py
-├── skills/                # Extracted executable skills
-└── docs/                  # Documentation incl. MEETING_NIKI_KOTECHA.md, LAMB_LABS_TECH_QA.md, LAMB_LABS_READINESS.md
+└── skills/                # Extracted executable skills
 ```
 
 ## Milestones (honest statuses)
