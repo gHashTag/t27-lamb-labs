@@ -1,0 +1,54 @@
+{
+  "chain_id": "golden-chain-golden-train-real-2026-11-30-001",
+  "run_id": "golden-train-real-2026-11-30-001",
+  "dataset": "golden-training/datasets/math_core_v1.json",
+  "started_at": "2026-11-29T19:29:15.429103+00:00",
+  "steps": [
+    {
+      "name": "train",
+      "command": "python3 golden-training/training/golden_train.py --dataset golden-training/datasets/math_core_v1.json --checkpoint golden-training/checkpoints/golden-train-real-2026-11-30-001 --epochs 100 --learning-rate 0.1",
+      "input_hash": "sha256:4ad25a159fcedf11149305a539e0a6361ff9eaa102ed15f096ed3823bcc189cc",
+      "output_hash": "sha256:d5254aeb5260792160097997d4b0c40773939023dec1af5a1a62c6713a37b9da",
+      "status": "PASS",
+      "duration_ms": 23235,
+      "logs": "Epoch   0: loss=5.9130, accuracy=0.0000\nEpoch  20: loss=4.5978, accuracy=0.2250\nEpoch  40: loss=4.0995, accuracy=0.2450\nEpoch  60: loss=3.5705, accuracy=0.2450\nEpoch  80: loss=3.1515, accuracy=0.2550\nEpoch  99: loss=2.9580, accuracy=0.2800\n\nTraining complete:\n  Final loss: 2.9507\n  Final accuracy: 0.2800\n  Checkpoint: golden-training/checkpoints/golden-train-real-2026-11-30-001/TRAINING_MANIFEST.json\n  Checkpoint hash: 2d18d77b99abfa003fd8ffce3b4831cb408cfa73b1b7800e9e4f5f7fab753cee\n  Model: golden-training/checkpoints/golden-train-real-2026-11-30-001/model.npz\n",
+      "error": null,
+      "timestamp": "2026-11-29T19:29:38.665580+00:00"
+    },
+    {
+      "name": "eval",
+      "command": "python3 golden-training/eval/golden_eval.py --checkpoint golden-training/checkpoints/golden-train-real-2026-11-30-001 --dataset golden-training/datasets/math_core_v1.json --output golden-chain/evidence/eval_golden-train-real-2026-11-30-001.json",
+      "input_hash": "sha256:d5254aeb5260792160097997d4b0c40773939023dec1af5a1a62c6713a37b9da",
+      "output_hash": "sha256:ea67da964ba48bd130a1b12cd1fe134405a7ebe988494a42bf99ff3c1479239d",
+      "status": "PASS",
+      "duration_ms": 1005,
+      "logs": "Eval complete: 0/4 tasks passed (accuracy=0.00, mode=mlp)\nEvidence written to: golden-chain/evidence/eval_golden-train-real-2026-11-30-001.json\nMetrics written to: golden-chain/evidence/eval_golden-train-real-2026-11-30-001_metrics.json\n",
+      "error": null,
+      "timestamp": "2026-11-29T19:29:39.671485+00:00"
+    },
+    {
+      "name": "evidence",
+      "command": "python3 golden_chain_runner.py",
+      "input_hash": "sha256:ea67da964ba48bd130a1b12cd1fe134405a7ebe988494a42bf99ff3c1479239d",
+      "output_hash": "sha256:25d2bf8a16cc0420e2d613caa2542822c0ddeae35e3c88c6b4c21e0a068e1c43",
+      "status": "PASS",
+      "duration_ms": 0,
+      "logs": "Chain evidence written to golden-chain/evidence/chain_golden-train-real-2026-11-30-001.json",
+      "error": null,
+      "timestamp": "2026-11-29T19:29:39.671928+00:00"
+    },
+    {
+      "name": "register",
+      "command": "python3 golden_chain_runner.py",
+      "input_hash": "sha256:ea67da964ba48bd130a1b12cd1fe134405a7ebe988494a42bf99ff3c1479239d",
+      "output_hash": "sha256:1b35c37fcdfa36f14ee2c6abf39c607de8e61f165b1ec3dc9ef96649ef399fca",
+      "status": "PASS",
+      "duration_ms": 0,
+      "logs": "Checkpoint golden-train-real-2026-11-30-001 registered in golden-chain/registry/checkpoints.json",
+      "error": null,
+      "timestamp": "2026-11-29T19:29:39.672523+00:00"
+    }
+  ],
+  "status": "RELEASED",
+  "finished_at": "2026-11-29T19:29:39.672527+00:00"
+}

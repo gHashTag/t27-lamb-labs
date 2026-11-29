@@ -1,0 +1,18 @@
+{
+  "checkpoints": {
+    "golden-train-real-2026-11-30-001": {
+      "path": "checkpoints/golden-train-real-2026-11-30-001/",
+      "manifest_hash": "sha256:d5254aeb5260792160097997d4b0c40773939023dec1af5a1a62c6713a37b9da",
+      "eval_hash": "sha256:ea67da964ba48bd130a1b12cd1fe134405a7ebe988494a42bf99ff3c1479239d",
+      "status": "REGISTERED",
+      "created_at": "2026-11-29T19:29:39.672135+00:00",
+      "metrics": {
+        "total_tasks": 4,
+        "passed_tasks": 0,
+        "failed_tasks": 4,
+        "task_accuracy": 0.0,
+        "exact_match": 0.0
+      }
+    }
+  }
+}

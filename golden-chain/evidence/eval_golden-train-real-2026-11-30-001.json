@@ -1,0 +1,274 @@
+{
+  "eval_id": "golden-eval-20261129-192939",
+  "checkpoint_id": "golden-train-real-20261129-192938",
+  "checkpoint_sha256": "placeholder",
+  "dataset": "math_core_v1",
+  "dataset_version": "1.0.0",
+  "code_commit": "git:HEAD",
+  "infer_mode": "mlp",
+  "timestamp": "2026-11-29T19:29:39.272626+00:00",
+  "summary": {
+    "total_tasks": 4,
+    "passed_tasks": 0,
+    "failed_tasks": 4,
+    "task_accuracy": 0.0,
+    "exact_match": 0.0
+  },
+  "results": [
+    {
+      "task": "add8",
+      "description": "Add two single-digit integers",
+      "arity": 2,
+      "input_range": [
+        0,
+        9
+      ],
+      "num_cases": 5,
+      "passed": 0,
+      "total": 5,
+      "all_pass": false,
+      "cases": [
+        {
+          "case": 0,
+          "inputs": [
+            0,
+            3
+          ],
+          "expected": 3,
+          "model_output": 6,
+          "pass": false
+        },
+        {
+          "case": 1,
+          "inputs": [
+            7,
+            0
+          ],
+          "expected": 7,
+          "model_output": 6,
+          "pass": false
+        },
+        {
+          "case": 2,
+          "inputs": [
+            4,
+            7
+          ],
+          "expected": 11,
+          "model_output": 6,
+          "pass": false
+        },
+        {
+          "case": 3,
+          "inputs": [
+            1,
+            4
+          ],
+          "expected": 5,
+          "model_output": 6,
+          "pass": false
+        },
+        {
+          "case": 4,
+          "inputs": [
+            8,
+            1
+          ],
+          "expected": 9,
+          "model_output": 6,
+          "pass": false
+        }
+      ]
+    },
+    {
+      "task": "abs8",
+      "description": "Absolute value of a single-digit integer",
+      "arity": 1,
+      "input_range": [
+        -9,
+        9
+      ],
+      "num_cases": 5,
+      "passed": 1,
+      "total": 5,
+      "all_pass": false,
+      "cases": [
+        {
+          "case": 0,
+          "inputs": [
+            -9
+          ],
+          "expected": 9,
+          "model_output": 9,
+          "pass": true
+        },
+        {
+          "case": 1,
+          "inputs": [
+            -2
+          ],
+          "expected": 2,
+          "model_output": 9,
+          "pass": false
+        },
+        {
+          "case": 2,
+          "inputs": [
+            5
+          ],
+          "expected": 5,
+          "model_output": 9,
+          "pass": false
+        },
+        {
+          "case": 3,
+          "inputs": [
+            -7
+          ],
+          "expected": 7,
+          "model_output": 9,
+          "pass": false
+        },
+        {
+          "case": 4,
+          "inputs": [
+            0
+          ],
+          "expected": 0,
+          "model_output": 9,
+          "pass": false
+        }
+      ]
+    },
+    {
+      "task": "mul8",
+      "description": "Multiply two single-digit integers",
+      "arity": 2,
+      "input_range": [
+        0,
+        9
+      ],
+      "num_cases": 5,
+      "passed": 2,
+      "total": 5,
+      "all_pass": false,
+      "cases": [
+        {
+          "case": 0,
+          "inputs": [
+            0,
+            3
+          ],
+          "expected": 0,
+          "model_output": 0,
+          "pass": true
+        },
+        {
+          "case": 1,
+          "inputs": [
+            7,
+            0
+          ],
+          "expected": 0,
+          "model_output": 0,
+          "pass": true
+        },
+        {
+          "case": 2,
+          "inputs": [
+            4,
+            7
+          ],
+          "expected": 28,
+          "model_output": 0,
+          "pass": false
+        },
+        {
+          "case": 3,
+          "inputs": [
+            1,
+            4
+          ],
+          "expected": 4,
+          "model_output": 0,
+          "pass": false
+        },
+        {
+          "case": 4,
+          "inputs": [
+            8,
+            1
+          ],
+          "expected": 8,
+          "model_output": 0,
+          "pass": false
+        }
+      ]
+    },
+    {
+      "task": "sub8",
+      "description": "Subtract two single-digit integers",
+      "arity": 2,
+      "input_range": [
+        0,
+        9
+      ],
+      "num_cases": 5,
+      "passed": 0,
+      "total": 5,
+      "all_pass": false,
+      "cases": [
+        {
+          "case": 0,
+          "inputs": [
+            0,
+            3
+          ],
+          "expected": -3,
+          "model_output": 0,
+          "pass": false
+        },
+        {
+          "case": 1,
+          "inputs": [
+            7,
+            0
+          ],
+          "expected": 7,
+          "model_output": 0,
+          "pass": false
+        },
+        {
+          "case": 2,
+          "inputs": [
+            4,
+            7
+          ],
+          "expected": -3,
+          "model_output": 0,
+          "pass": false
+        },
+        {
+          "case": 3,
+          "inputs": [
+            1,
+            4
+          ],
+          "expected": -3,
+          "model_output": 0,
+          "pass": false
+        },
+        {
+          "case": 4,
+          "inputs": [
+            8,
+            1
+          ],
+          "expected": 7,
+          "model_output": 0,
+          "pass": false
+        }
+      ]
+    }
+  ]
+}
