@@ -88,7 +88,7 @@ Target device: **Artix-7 XC7A200T-2** (ALINX AX7203, FBG484 package).
 | nextpnr-xilinx PnR | BLOCKED |
 | FASM | BLOCKED |
 | Own `.bit` | BLOCKED |
-| Board smoke | NOT_STARTED |
+| Board smoke | BLOCKED |
 
 - `.bit` generated without Vivado: `bitstream/ternary_mac_demo_top_200t_xc7a200tfbg484-2.bit` (9,730,764 bytes) — tooling evidence only, not B1 PnR output
 - `make fpga-open-all` exits 0
@@ -115,10 +115,7 @@ No fake PROVEN claims. No bitstream claim without real artifact.
 ├── golden-training/       # GOLDEN EVAL: datasets, deterministic checkpoint inference, evidence
 ├── golden-chain/          # GOLDEN CHAIN: train → eval → evidence → register → release
 ├── fpga/                  # Open-source FPGA stack
-├── bitstream/             # .bit artifacts
 ├── evidence/              # Evidence artifacts
-├── scripts/               # regress_all.sh, fpga_open_all.sh, manifest.py
-└── skills/                # Extracted executable skills
 ```
 
 ## Milestones (honest statuses)
@@ -151,22 +148,22 @@ GOLDEN checkpoint
   → .t27 spec
   → t27c gen-verilog
   → Icarus bit-exact conformance
-  → Yosys synthesis
+  → Yosys synthesis [PASSED]
   → PnR [BLOCKED]
   → own .bit [BLOCKED]
-  → board smoke [NOT_STARTED]
+  → board smoke [BLOCKED]
 ```
 
 | Step | Status | Evidence |
 |---|---|---|
-| Trained checkpoint → B1 weights | NOT_STARTED | Checkpoint exists (sha256 `8c49b4ea…`); no quantization code yet |
-| B1 weights → .t27 spec | NOT_STARTED | No export code yet |
-| .t27 spec → Verilog | NOT_STARTED | Awaits .t27 array/loop lowering |
-| Verilog → Icarus bit-exact | NOT_STARTED | Awaits generated RTL |
-| Verilog → Yosys synthesis | NOT_STARTED | Awaits generated RTL |
+| Trained checkpoint → B1 weights | HARNESS_READY | GOLDEN checkpoint exists; real quantizer pending |
+| B1 weights → `.t27` spec | PARTIAL | Specs exist; automated export pending |
+| `.t27` spec → Verilog | PASSED | `t27c gen-verilog` generates synthesizable Verilog |
+| Verilog → Icarus bit-exact | PASSED | 37/37 bit-exact tests vs golden models |
+| Verilog → Yosys synthesis | PASSED | B1 FPGA top, 7125 cells, no black boxes |
 | Synthesis → PnR | BLOCKED | ChipDB integrity failure |
 | PnR → own .bit | BLOCKED | PnR cannot complete |
-| Own .bit → board smoke | NOT_STARTED | No hardware access |
+| Own .bit → board smoke | BLOCKED | No valid PnR/bitstream yet; no hardware access |
 
 ## Lamb Labs demo path
 
@@ -181,7 +178,7 @@ tiny model
   → Yosys synthesis [PASSED]
   → PnR [BLOCKED: chipdb integrity]
   → own .bit [BLOCKED]
-  → board smoke [NOT_STARTED]
+  → board smoke [BLOCKED]
 ```
 
 Run `make b1-check` to reproduce the simulation layer end-to-end.
