@@ -96,6 +96,3 @@ License: TBD
 ## Contributors
 
 - @gHashTag — Dmitrii Vasilev
-- @claude — claudeClaude
-- @github-actions[bot] — github-actions[bot]
-- @Karim13014 — Karim13014
