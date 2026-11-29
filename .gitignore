@@ -68,3 +68,7 @@ docker/Xilinx_Unified_*.bin
 
 # Cosmic enhancement scripts (generated during cleanup)
 COSMIC-ENHANCEMENT-LOOP-RING*.sh
+# Golden bridge artifacts (large binary weights, not committed)
+golden-bridge/quantized/
+golden-bridge/exported/*.npz
+golden-bridge/exported/*.json
