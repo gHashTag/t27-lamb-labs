@@ -46,7 +46,19 @@ Target device: **Artix-7 XC7A200T-2** (ALINX AX7203, FBG484 package).
 
 ### Verified
 
-- `.bit` generated without Vivado: `bitstream/ternary_mac_demo_top_200t_xc7a200tfbg484-2.bit` (9,730,764 bytes)
+| Stage | Status |
+|---|---|
+| `.t27` compilation | PASSED |
+| Verilog generation | PASSED |
+| Icarus conformance | PASSED |
+| Yosys synthesis | PASSED |
+| ChipDB integrity | BLOCKED |
+| nextpnr-xilinx PnR | BLOCKED |
+| FASM | BLOCKED |
+| Own `.bit` | BLOCKED |
+| Board smoke | NOT_STARTED |
+
+- `.bit` generated without Vivado: `bitstream/ternary_mac_demo_top_200t_xc7a200tfbg484-2.bit` (9,730,764 bytes) — tooling evidence only, not B1 PnR output
 - `make fpga-open-all` exits 0
 - Conformance: PASS (263/263)
 
@@ -68,7 +80,7 @@ No fake PROVEN claims. No bitstream claim without real artifact.
 ├── AGENTS.md
 ├── Makefile
 ├── b1/                    # B1 binary-weight track (specs, golden, rtl, tests, evidence, docs)
-├── golden-training/       # GOLDEN TRAINING: datasets, training, eval, checkpoints
+├── golden-training/       # GOLDEN EVAL: datasets, deterministic checkpoint inference, evidence
 ├── golden-chain/          # GOLDEN CHAIN: train → eval → evidence → register → release
 ├── fpga/                  # Open-source FPGA stack
 ├── bitstream/             # .bit artifacts
@@ -91,8 +103,54 @@ No fake PROVEN claims. No bitstream claim without real artifact.
 
 ## License
 
-License: TBD
+Apache-2.0. See [LICENSE](LICENSE).
 
 ## Contributors
 
 - @gHashTag — Dmitrii Vasilev
+
+## B1 → GOLDEN bridge plan
+
+Connects the trained checkpoint to the B1 FPGA path:
+
+```text
+GOLDEN checkpoint
+  → B1 quantization (weights {-1, +1})
+  → B1 weight export
+  → .t27 spec
+  → t27c gen-verilog
+  → Icarus bit-exact conformance
+  → Yosys synthesis
+  → PnR [BLOCKED]
+  → own .bit [BLOCKED]
+  → board smoke [NOT_STARTED]
+```
+
+| Step | Status | Evidence |
+|---|---|---|
+| Trained checkpoint → B1 weights | NOT_STARTED | No quantization code yet |
+| B1 weights → .t27 spec | NOT_STARTED | No export code yet |
+| .t27 spec → Verilog | NOT_STARTED | Awaits .t27 array/loop lowering |
+| Verilog → Icarus bit-exact | NOT_STARTED | Awaits generated RTL |
+| Verilog → Yosys synthesis | NOT_STARTED | Awaits generated RTL |
+| Synthesis → PnR | BLOCKED | ChipDB integrity failure |
+| PnR → own .bit | BLOCKED | PnR cannot complete |
+| Own .bit → board smoke | NOT_STARTED | No hardware access |
+
+## Lamb Labs demo path
+
+What Niki can see in 2 minutes:
+
+```text
+tiny model
+  → B1 quantization
+  → .t27 spec
+  → t27c gen-verilog
+  → Icarus bit-exact conformance
+  → Yosys synthesis [PASSED]
+  → PnR [BLOCKED: chipdb integrity]
+  → own .bit [BLOCKED]
+  → board smoke [NOT_STARTED]
+```
+
+Run `make b1-check` to reproduce the simulation layer end-to-end.
