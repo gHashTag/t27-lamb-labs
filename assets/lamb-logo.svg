@@ -1,0 +1,24 @@
+<svg width="120" height="120" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+  <!-- wool body -->
+  <circle cx="60" cy="62" r="28" fill="#f5efe3"/>
+  <circle cx="60" cy="62" r="28" fill="none" stroke="#2b2b2b" stroke-width="2.5"/>
+  <!-- head -->
+  <circle cx="88" cy="46" r="13" fill="#f5efe3"/>
+  <circle cx="88" cy="46" r="13" fill="none" stroke="#2b2b2b" stroke-width="2.5"/>
+  <!-- eye -->
+  <circle cx="91" cy="43" r="2" fill="#2b2b2b"/>
+  <circle cx="91" cy="43" r="0.7" fill="#f5efe3"/>
+  <!-- snout -->
+  <circle cx="99" cy="52" r="4" fill="#f5efe3"/>
+  <circle cx="99" cy="52" r="4" fill="none" stroke="#2b2b2b" stroke-width="1.5"/>
+  <!-- legs -->
+  <path d="M46 86 L44 102" stroke="#2b2b2b" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M56 86 L56 102" stroke="#2b2b2b" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M74 86 L74 102" stroke="#2b2b2b" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M84 86 L84 102" stroke="#2b2b2b" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- ears -->
+  <path d="M78 40 L82 33" stroke="#2b2b2b" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path d="M98 40 L94 33" stroke="#2b2b2b" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <!-- mouth -->
+  <path d="M85 50 L91 52" stroke="#2b2b2b" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+</svg>
