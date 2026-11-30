@@ -103,6 +103,46 @@ The bridge proves that a tiny model representation can be carried through
 synthesis. It does not yet prove place-and-route, an own bitstream, or board
 execution.
 
+## Existing `.t27` coverage
+
+This repository already contains spec-first ternary and B1 datapaths:
+QK-style dot products, matvec kernels, generated Verilog, bit-exact Icarus
+verification, and Yosys synthesis.
+
+The KV-cache work is not a repetition of that work. It extends the proven
+spec-first pipeline with a new runtime-state layer.
+
+| Component | Already covered by existing `.t27` work | New in KV-cache work |
+|---|---|---|
+| Weights | Yes: B1 / ternary weights encoded as +/-1 | Yes |
+| Q/K/V projections | Partially, as matvec / linear-style datapaths | Yes |
+| QK dot-product | Yes, as datapath kernels | Yes |
+| Softmax | Possibly, as a fixed-point kernel | Needs an explicit fixed-point contract |
+| V accumulation | Partially | Needs explicit accumulation semantics |
+| KV storage | No | Yes |
+| Append-only cache | No | Yes |
+| Context window | No | Yes |
+| Read/write scheduling | No | Yes |
+| Position / head indexing | No | Yes |
+
+```text
+Existing proven path:
+
+.t27 spec -> t27c -> generated Verilog -> Icarus bit-exact -> Yosys
+
+New runtime-state layer:
+
+KV cache -> append-only storage -> context window -> read/write scheduling
+-> attention datapath -> bit-exact verification
+```
+
+The distinction is simple:
+
+```text
+weights = compile-time constant -> hardcoded into silicon
+KV cache = runtime state -> memory subsystem, scheduler, precision contract
+```
+
 ## Current boundary
 
 This repository demonstrates a working path through synthesis.
