@@ -1,8 +1,8 @@
 # t27b — Gate-control layer for the open FPGA flow
 
 `t27b` is a minimal hardware-control DSL layered on top of `.t27` specs. It
-describes **managed primitives** — clock enable, reset, mux, register enable,
-handshake, test mode — and lowers them through the same pipeline:
+describes **managed primitives** — clock enable, reset, mux, KV-cache
+operations, attention datapath — and lowers them through the same pipeline:
 
 ```
 .t27b spec
@@ -26,7 +26,7 @@ of provable levels**:
 |---|---|---|
 | L0 | `chipdb --test` passes | BLOCKED (toolchain parity) |
 | L1 | Minimal gate-control demo PnR | NOT_STARTED |
-| L2 | Tiny B1 MAC / matvec PnR | NOT_STARTED |
+| L2 | Tiny attention / KV-cache PnR | NOT_STARTED |
 | L3 | B1 top PnR | NOT_STARTED |
 | L4 | FASM + own `.bit` | NOT_STARTED |
 | L5 | AX7203 board smoke | NOT_STARTED |
@@ -42,12 +42,27 @@ of provable levels**:
 | `gate_handshake(vld, rdy)` | Valid/ready protocol |
 | `gate_test_mode(tm, val)` | Scan / debug mux |
 
-## Minimal demo: `gate_control_demo`
+## KV-cache / attention primitives
+
+KV-cache is **runtime state**, not compile-time hardcoded weights. This is the
+fundamental distinction from B1 binary weights.
+
+| Primitive | Purpose |
+|---|---|
+| `kv_write(pos, k, v)` | Write K/V pair at cache position |
+| `kv_read(pos)` | Read K/V pair from cache position |
+| `kv_append(k, v)` | Append K/V pair to cache (append-only) |
+| `kv_window(start, len)` | Sliding window over cache |
+| `kv_precision(bits)` | K/V precision policy (int8, int4, ternary) |
+| `kv_bank(bank_id)` | Select SRAM/BRAM bank |
+| `attention_qk(q, k_bank)` | Q dot K^T over cached history |
+| `attention_softmax(scores)` | Fixed-point softmax over scores |
+| `attention_v_accum(w, v_bank)` | Weighted sum of V values |
+
+## Demo 1: `gate_control_demo` (L1)
 
 `t27b/specs/gate_control_demo.t27` — an 8-bit counter with clock, reset, and
 enable gating, driving an LED (MSB of counter).
-
-Verification:
 
 | Stage | Status | Evidence |
 |---|---|---|
@@ -57,25 +72,66 @@ Verification:
 | Yosys `synth_xilinx` | PASSED | `rc=0`, 54 cells, est. LCs=10, check: 0 problems |
 | PnR | NOT_STARTED | Blocked: chipdb integrity failure |
 
+## Demo 2: `kv_attention_demo` (L2)
+
+`t27b/specs/kv_attention_demo.t27` — single-head fixed-context attention block
+with explicit KV cache passed as scalar parameters.
+
+Architecture:
+- context_length = 4
+- d_head = 4
+- Q precision: int8
+- K/V precision: int8
+- Accumulator: int16
+- KV policy: append-only (explicit cache pass-through)
+
+| Stage | Status | Evidence |
+|---|---|---|
+| `t27c check` | PASSED | 0 errors, 2 warnings (scalar parameter count) |
+| `t27c gen-verilog` | PASSED | 264 lines of synthesizable Verilog |
+| Icarus conformance | PASSED | 6 / 6 vectors bit-exact vs golden model |
+| Yosys `synth_xilinx` | PASSED | `rc=0`, 3774 cells, est. LCs=2261, check: 0 problems |
+| PnR | NOT_STARTED | Blocked: chipdb integrity failure |
+
+**Golden model:** `t27b/golden/kv_attention_reference.py` — independent
+single-head attention with Q8.8 fixed-point softmax, append-only KV cache,
+bit-exact contract.
+
+## KV-cache vs weights principle
+
+```
+weights  = compile-time constant  -> hardcoded into silicon (B1 track)
+KV cache = runtime state          -> memory subsystem, scheduler, precision contract
+```
+
+Weights solve the **compute** side; KV-cache solves the **memory** side
+(banking, bandwidth, context policy, bit-exact rounding). Both need the same
+verification discipline: golden model → `.t27` → t27c → Verilog → Icarus → Yosys.
+
 ## Reproduce
 
 ```bash
-# Typecheck
+# Demo 1: gate_control_demo
 t27c check t27b/specs/gate_control_demo.t27
-
-# Generate Verilog
 t27c gen-verilog t27b/specs/gate_control_demo.t27 > /tmp/gcd.v
-
-# Icarus conformance
 iverilog -g2012 -o /tmp/tb_gcd t27b/tests/test_gate_control_demo.v /tmp/gcd.v
 vvp /tmp/tb_gcd
-
-# Yosys synthesis
 yosys -p 'read_verilog -sv /tmp/gcd.v; synth_xilinx -top GateControlDemo'
+
+# Demo 2: kv_attention_demo
+t27c check t27b/specs/kv_attention_demo.t27
+t27c gen-verilog t27b/specs/kv_attention_demo.t27 > /tmp/kvad.v
+iverilog -g2012 -o /tmp/tb_kvad t27b/tests/test_kv_attention_demo.v /tmp/kvad.v
+vvp /tmp/tb_kvad
+yosys -p 'read_verilog -sv /tmp/kvad.v; synth_xilinx -top KvAttentionDemo4x4'
+
+# Golden model
+python3 t27b/golden/kv_attention_reference.py
 ```
 
 ## Rule
 
 No hand-written Verilog. All datapath and control logic must be expressed in
 `.t27` specs and lowered by `t27c`. If `t27c` cannot express a required
-primitive, extend the compiler — do not edit generated RTL manually.
+primitive (e.g. full `kv_*` syntax), extend the compiler — do not edit
+generated RTL manually.

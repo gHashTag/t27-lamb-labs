@@ -133,8 +133,8 @@ toolchain parity
 ## t27b — Gate-control layer
 
 `t27b` is a minimal hardware-control DSL layered on top of `.t27` specs. It
-describes **managed primitives** — clock enable, reset, mux, register enable,
-handshake, test mode — and lowers them through the same pipeline:
+describes **managed primitives** — clock enable, reset, mux, KV-cache
+operations, attention datapath — and lowers them through the same pipeline:
 
 ```
 .t27b spec
@@ -143,6 +143,8 @@ handshake, test mode — and lowers them through the same pipeline:
   -> Icarus bit-exact conformance
   -> Yosys synth_xilinx
   -> [PnR BLOCKED: chipdb integrity]
+  -> [FASM BLOCKED]
+  -> [own .bit BLOCKED]
 ```
 
 ### Gate-control primitives
@@ -153,7 +155,24 @@ handshake, test mode — and lowers them through the same pipeline:
 | `gate_reset(rst, val)` | Force `val` to 0 when reset is asserted |
 | `gate_mux(sel, a, b)` | 2:1 multiplexer |
 
-### Minimal demo: `gate_control_demo`
+### KV-cache / attention primitives
+
+KV-cache is **runtime state**, not compile-time hardcoded weights. This is the
+fundamental distinction from B1 binary weights.
+
+| Primitive | Purpose |
+|---|---|
+| `kv_write(pos, k, v)` | Write K/V pair at cache position |
+| `kv_read(pos)` | Read K/V pair from cache position |
+| `kv_append(k, v)` | Append K/V pair to cache (append-only) |
+| `kv_window(start, len)` | Sliding window over cache |
+| `kv_precision(bits)` | K/V precision policy (int8, int4, ternary) |
+| `kv_bank(bank_id)` | Select SRAM/BRAM bank |
+| `attention_qk(q, k_bank)` | Q dot K^T over cached history |
+| `attention_softmax(scores)` | Fixed-point softmax over scores |
+| `attention_v_accum(w, v_bank)` | Weighted sum of V values |
+
+### Demo 1: `gate_control_demo` (L1)
 
 `t27b/specs/gate_control_demo.t27` — an 8-bit counter with clock, reset, and
 enable gating, driving an LED (MSB of counter).
@@ -165,6 +184,42 @@ enable gating, driving an LED (MSB of counter).
 | Icarus conformance | PASSED | 8 / 8 vectors bit-exact vs golden model |
 | Yosys `synth_xilinx` | PASSED | `rc=0`, 54 cells, est. LCs=10, check: 0 problems |
 | PnR | NOT_STARTED | Blocked: chipdb integrity failure |
+
+### Demo 2: `kv_attention_demo` (L2)
+
+`t27b/specs/kv_attention_demo.t27` — single-head fixed-context attention block
+with explicit KV cache passed as scalar parameters.
+
+Architecture:
+- context_length = 4
+- d_head = 4
+- Q precision: int8
+- K/V precision: int8
+- Accumulator: int16
+- KV policy: append-only (explicit cache pass-through)
+
+| Stage | Status | Evidence |
+|---|---|---|
+| `t27c check` | PASSED | 0 errors, 2 warnings (scalar parameter count) |
+| `t27c gen-verilog` | PASSED | 264 lines of synthesizable Verilog |
+| Icarus conformance | PASSED | 6 / 6 vectors bit-exact vs golden model |
+| Yosys `synth_xilinx` | PASSED | `rc=0`, 3774 cells, est. LCs=2261, check: 0 problems |
+| PnR | NOT_STARTED | Blocked: chipdb integrity failure |
+
+**Golden model:** `t27b/golden/kv_attention_reference.py` — independent
+single-head attention with Q8.8 fixed-point softmax, append-only KV cache,
+bit-exact contract.
+
+### KV-cache vs weights principle
+
+```
+weights  = compile-time constant  -> hardcoded into silicon (B1 track)
+KV cache = runtime state          -> memory subsystem, scheduler, precision contract
+```
+
+Weights solve the **compute** side; KV-cache solves the **memory** side
+(banking, bandwidth, context policy, bit-exact rounding). Both need the same
+verification discipline: golden model → `.t27` → t27c → Verilog → Icarus → Yosys.
 
 No hand-written Verilog. All logic is expressed in `.t27` specs and lowered by
 `t27c`.

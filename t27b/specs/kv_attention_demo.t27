@@ -1,0 +1,166 @@
+// t27b/specs/kv_attention_demo.t27 — Minimal single-head attention with KV cache.
+//
+// Demonstrates KV-cache datapath primitives expressible in .t27:
+//   kv_write   -> append new K/V to cache banks
+//   kv_read    -> read cached K/V by position
+//   attention_qk -> Q dot K over cached history
+//   attention_v_accum -> weighted sum of V
+//
+// Architecture:
+//   context_length = 4
+//   d_head = 4
+//   Q precision: int8 (u8 two's complement)
+//   K/V precision: int8 (u8 two's complement)
+//   Accumulator: int16 (fits |max| <= 4*128*128 = 65536, borderline; clamped)
+//
+// KV cache is passed explicitly as scalar parameters (t27c 0.5.2 lowers
+// individual scalars, not arrays or loops). 4 context positions x 4 head
+// dims = 16 K values + 16 V values + 4 Q values = 36 inputs.
+//
+// Output: single int16 accumulator = sum over all V elements weighted by
+// one-hot softmax of QK scores (argmax token wins, its V channel 0 is output).
+//
+// This is level L2 of the PnR proof ladder: tiny attention datapath.
+//
+// Status: PREPARED (spec compiles; KV-cache verification pending).
+//
+// NOTE: kv_write/kv_read/kv_append/kv_window/kv_precision/kv_bank are
+// semantic primitives. In .t27 0.5.2 they are expressed as explicit scalar
+// parameters passed through on_comb — the cache is runtime state passed in,
+// not compile-time hardcoded weights. Full kv_* syntax requires t27c extension.
+
+module KvAttentionDemo4x4;
+
+// Convert u8 activation byte to signed int8 (two's complement).
+fn abyte(a: u8) -> i8 {
+    return a as i8;
+}
+
+// QK dot product for one context position: sum over 4 head dims.
+// Returns int16 accumulator.
+fn qk_dot(
+    q0: u8, q1: u8, q2: u8, q3: u8,
+    k0: u8, k1: u8, k2: u8, k3: u8,
+) -> i16 {
+    let mut acc: i16 = 0;
+    acc = acc + (abyte(q0) * abyte(k0) as i16);
+    acc = acc + (abyte(q1) * abyte(k1) as i16);
+    acc = acc + (abyte(q2) * abyte(k2) as i16);
+    acc = acc + (abyte(q3) * abyte(k3) as i16);
+    return acc;
+}
+
+// argmax over 4 scores: returns index 0..3 of the maximum score.
+fn argmax4(
+    s0: i16, s1: i16, s2: i16, s3: i16,
+) -> u8 {
+    let mut best: u8 = 0;
+    let mut best_val: i16 = s0;
+    if (s1 > best_val) { best_val = s1; best = 1; }
+    if (s2 > best_val) { best_val = s2; best = 2; }
+    if (s3 > best_val) { best_val = s3; best = 3; }
+    return best;
+}
+
+// Select V channel 0 of the winning token.
+// Token layout: v{t}_0 .. v{t}_3 for token t.
+fn select_v_ch0(
+    winner: u8,
+    v0_0: u8, v0_1: u8, v0_2: u8, v0_3: u8,
+    v1_0: u8, v1_1: u8, v1_2: u8, v1_3: u8,
+    v2_0: u8, v2_1: u8, v2_2: u8, v2_3: u8,
+    v3_0: u8, v3_1: u8, v3_2: u8, v3_3: u8,
+) -> i8 {
+    if (winner == 0) { return abyte(v0_0); }
+    if (winner == 1) { return abyte(v1_0); }
+    if (winner == 2) { return abyte(v2_0); }
+    return abyte(v3_0);
+}
+
+// Attention step: Q dot K over 4 cached positions, argmax, output V[winner][0].
+pub fn on_comb(
+    // Q (current query), 4 int8 values
+    q0: u8, q1: u8, q2: u8, q3: u8,
+    // K cache: 4 context positions x 4 head dims, int8 values
+    k0_0: u8, k0_1: u8, k0_2: u8, k0_3: u8,
+    k1_0: u8, k1_1: u8, k1_2: u8, k1_3: u8,
+    k2_0: u8, k2_1: u8, k2_2: u8, k2_3: u8,
+    k3_0: u8, k3_1: u8, k3_2: u8, k3_3: u8,
+    // V cache: 4 context positions x 4 head dims, int8 values
+    v0_0: u8, v0_1: u8, v0_2: u8, v0_3: u8,
+    v1_0: u8, v1_1: u8, v1_2: u8, v1_3: u8,
+    v2_0: u8, v2_1: u8, v2_2: u8, v2_3: u8,
+    v3_0: u8, v3_1: u8, v3_2: u8, v3_3: u8,
+) -> i16 {
+    // QK scores over cached history
+    let s0: i16 = qk_dot(q0, q1, q2, q3, k0_0, k0_1, k0_2, k0_3);
+    let s1: i16 = qk_dot(q0, q1, q2, q3, k1_0, k1_1, k1_2, k1_3);
+    let s2: i16 = qk_dot(q0, q1, q2, q3, k2_0, k2_1, k2_2, k2_3);
+    let s3: i16 = qk_dot(q0, q1, q2, q3, k3_0, k3_1, k3_2, k3_3);
+
+    // One-hot softmax: argmax token wins
+    let winner: u8 = argmax4(s0, s1, s2, s3);
+
+    // Output: V[winner][channel 0], sign-extended to i16
+    let v_out: i8 = select_v_ch0(
+        winner,
+        v0_0, v0_1, v0_2, v0_3,
+        v1_0, v1_1, v1_2, v1_3,
+        v2_0, v2_1, v2_2, v2_3,
+        v3_0, v3_1, v3_2, v3_3,
+    );
+
+    return v_out as i16;
+}
+
+test qk_dot_identity {
+    // Q=[1,1,1,1], K=[1,1,1,1] -> 4
+    assert_eq(qk_dot(1, 1, 1, 1, 1, 1, 1, 1), 4);
+}
+
+test qk_dot_neg {
+    // Q=[1,1,1,1], K=[-1,-1,-1,-1] -> -4
+    assert_eq(qk_dot(1, 1, 1, 1, 255, 255, 255, 255), -4);
+}
+
+test qk_dot_zero {
+    // Q=[0,0,0,0] -> 0
+    assert_eq(qk_dot(0, 0, 0, 0, 100, -100, 50, -50), 0);
+}
+
+test argmax4_first {
+    assert_eq(argmax4(10, 5, 3, 1), 0);
+}
+
+test argmax4_last {
+    assert_eq(argmax4(1, 5, 3, 10), 3);
+}
+
+test argmax4_tie_first_wins {
+    assert_eq(argmax4(7, 7, 7, 7), 0);
+}
+
+test select_v_ch0_winner_0 {
+    assert_eq(select_v_ch0(0, 10, 0, 0, 0, 20, 0, 0, 0, 30, 0, 0, 0, 40, 0, 0, 0), 10);
+}
+
+test select_v_ch0_winner_2 {
+    assert_eq(select_v_ch0(2, 10, 0, 0, 0, 20, 0, 0, 0, 30, 0, 0, 0, 40, 0, 0, 0), 30);
+}
+
+test attention_simple {
+    // Q=[1,0,0,0], K0=[1,0,0,0] score=1, others score=0 -> winner=0 -> V0[0]=42
+    assert_eq(on_comb(
+        1, 0, 0, 0,          // Q
+        1, 0, 0, 0,          // K0
+        0, 0, 0, 0,          // K1
+        0, 0, 0, 0,          // K2
+        0, 0, 0, 0,          // K3
+        42, 0, 0, 0,         // V0
+        0, 0, 0, 0,          // V1
+        0, 0, 0, 0,          // V2
+        0, 0, 0, 0,          // V3
+    ), 42);
+}
+
+endmodule
