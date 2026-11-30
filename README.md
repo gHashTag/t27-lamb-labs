@@ -20,6 +20,32 @@
 A spec-first, verification-first path from trained models to low-precision
 FPGA inference — without hand-written RTL.
 
+## Why this matters
+
+Lamb Labs targets binary and ternary weights hardcoded into silicon.
+
+This repository builds the verification-first half of that problem:
+
+- A trained model representation becomes a `.t27` specification.
+- `t27c` generates Verilog from the specification.
+- An independent golden model verifies generated RTL bit-exactly.
+- Yosys synthesizes the resulting design for Xilinx.
+- Evidence, hashes, commands, and versions are preserved.
+
+The goal is not merely a low-precision model.
+The goal is a reproducible model-to-hardware pipeline.
+
+---
+
+## What I bring
+
+- Spec-first compilation through `t27c`
+- Independent golden-model verification
+- Bit-exact Icarus conformance
+- Open-source FPGA flow experience
+- Honest evidence and reproducibility discipline
+- Low-precision format work: TNF and B1
+
 ---
 
 ## Status
@@ -76,6 +102,31 @@ The bridge proves that a tiny model representation can be carried through
 `.t27`, Verilog generation, bit-exact simulation, and Xilinx-oriented
 synthesis. It does not yet prove place-and-route, an own bitstream, or board
 execution.
+
+## Current boundary
+
+This repository demonstrates a working path through synthesis.
+
+It does not yet demonstrate:
+
+- Place-and-route
+- An own B1 bitstream
+- Board execution
+- Full-model FPGA inference
+
+The next milestone is toolchain parity, chipdb validation, PnR, and a board smoke test.
+
+## Next milestone
+
+```text
+toolchain parity
+  -> chipdb --test PASS
+  -> minimal PnR
+  -> B1 top PnR
+  -> FASM
+  -> own .bit
+  -> AX7203 board smoke
+```
 
 ---
 
