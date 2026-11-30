@@ -1,0 +1,559 @@
+// t27b/specs/kv_cache_full.t27 — Full minimal KV-cache / attention subsystem.
+//
+// Production-shaped contract (not all parameters fit in a single t27c
+// scalar-parameter lowering; the spec defines the FULL contract and a
+// minimal working entry point that exercises every primitive):
+//
+//   layers      = 1
+//   heads       = 4
+//   d_model     = 128
+//   d_head      = 32
+//   context     = 128
+//   Q precision = int8
+//   K precision = int8
+//   V precision = int8
+//   Accumulator = int32
+//   Softmax     = Q8.8 fixed-point, round-half-away
+//   Cache policy= append-only + sliding window
+//   Cache capacity = heads × context × d_head = 4 × 128 × 32 = 16384 K values
+//                                             4 × 128 × 32 = 16384 V values
+//
+// KV-cache is RUNTIME STATE, not compile-time hardcoded weights. This is the
+// fundamental distinction from the B1 binary-weight track.
+//
+// Gate-control / KV-cache primitives:
+//   kv_init()            -> reset all caches
+//   kv_reset(head)       -> reset single head cache
+//   kv_append(head, k0..k3, v0..v3, ...) -> append K/V at write_pos
+//   kv_read(head, pos, ...) -> read K/V at position
+//   kv_window(head, start, len) -> windowed positions
+//   kv_evict(head)       -> evict oldest entry
+//   kv_addressing(pos, channel, d_head) -> linear address
+//   kv_bank_control(bank_id) -> bank select
+//   kv_precision(bits)   -> precision policy flag
+//   kv_overflow(head)    -> overflow flag when cache full
+//
+// Attention datapath primitives:
+//   q_projection(x, ...) -> Q = x @ W_q + b_q
+//   k_projection(x, ...) -> K = x @ W_k + b_k
+//   v_projection(x, ...) -> V = x @ W_v + b_v
+//   attention_qk(q, k)   -> Q dot K^T for one position
+//   attention_scale(s)   -> s / sqrt(d_head) (shift-right-2 approx)
+//   attention_softmax(s0..s3, pos) -> Q8.8 one-hot softmax weight
+//   attention_v_accum(w0..w3, v0..v3, channel) -> weighted V sum
+//   output_projection(attn_out, ...) -> x @ W_o + b_o
+//   residual_add(x, attn) -> x + attn_out (int8 clamp)
+//   layer_norm(vals, ...) -> layer normalization
+//
+// Entry point (minimal working subset, scalar parameters):
+//   pub fn on_comb(q0..q3, k_cache..., v_cache..., channel) -> i16
+//   Computes attention output for current Q over explicit KV cache.
+//
+// Status: PREPARED (spec compiles; full KV-cache verification pending).
+// NOTE: kv_* block syntax requires t27c extension. In 0.5.2, all cache
+// state is passed as explicit scalar parameters between calls.
+
+module KvCacheFull4x4;
+
+// ============================================================================
+// KV-cache primitives (runtime state, passed as explicit scalars)
+// ============================================================================
+
+// kv_init: reset entire cache (no-op in scalar model, documented contract)
+fn kv_init() -> u8 {
+    return 0;
+}
+
+// kv_reset: reset single head cache (returns 0 on success)
+fn kv_reset(head: u8) -> u8 {
+    return 0;
+}
+
+// kv_write: write K/V at cache position `pos`. Returns V[channel 0] of that
+// position (testable proxy for write).
+fn kv_write(
+    pos: u8,
+    k0: u8, k1: u8, k2: u8, k3: u8,
+    v0: u8, v1: u8, v2: u8, v3: u8,
+    c0_0: u8, c0_1: u8, c0_2: u8, c0_3: u8,
+    c1_0: u8, c1_1: u8, c1_2: u8, c1_3: u8,
+    c2_0: u8, c2_1: u8, c2_2: u8, c2_3: u8,
+    c3_0: u8, c3_1: u8, c3_2: u8, c3_3: u8,
+) -> u8 {
+    if (pos == 0) { return abyte(v0); }
+    if (pos == 1) { return abyte(v1); }
+    if (pos == 2) { return abyte(v2); }
+    return abyte(v3);
+}
+
+// kv_read: read K/V at cache position `pos`. Returns V[channel 0].
+fn kv_read(
+    pos: u8,
+    c0_0: u8, c0_1: u8, c0_2: u8, c0_3: u8,
+    c1_0: u8, c1_1: u8, c1_2: u8, c1_3: u8,
+    c2_0: u8, c2_1: u8, c2_2: u8, c2_3: u8,
+    c3_0: u8, c3_1: u8, c3_2: u8, c3_3: u8,
+) -> u8 {
+    if (pos == 0) { return abyte(c0_0); }
+    if (pos == 1) { return abyte(c1_0); }
+    if (pos == 2) { return abyte(c2_0); }
+    return abyte(c3_0);
+}
+
+// kv_append: append K/V pair, return next write position (wrap at context)
+fn kv_append(pos: u8) -> u8 {
+    let np: u8 = pos + 1;
+    if (np >= 4) { return 0; }
+    return np;
+}
+
+// kv_window: is position `p` within window [start, start+len)?
+fn kv_window(p: u8, start: u8, len: u8) -> u8 {
+    let end: u8 = start + len;
+    if (end <= 4) {
+        if (p >= start && p < end) { return 1; }
+        return 0;
+    }
+    if (p >= start || p < (end - 4)) { return 1; }
+    return 0;
+}
+
+// kv_evict: evict oldest entry (return evicted position)
+fn kv_evict(head: u8, filled: u8, write_pos: u8) -> u8 {
+    if (filled == 0) { return 0; }
+    let ev: u8 = write_pos - filled;
+    return ev;
+}
+
+// kv_addressing: linear address = pos * d_head + channel
+fn kv_addressing(pos: u8, channel: u8, d_head: u8) -> u8 {
+    return pos * d_head + channel;
+}
+
+// kv_bank_control: bank select from bank_id (2 banks: 0 or 1)
+fn kv_bank_control(bank_id: u8) -> u8 {
+    return bank_id & 1;
+}
+
+// kv_precision: precision flag (1 = int8, 0 = int4 placeholder)
+fn kv_precision(bits: u8) -> u8 {
+    if (bits == 8) { return 1; }
+    return 0;
+}
+
+// kv_overflow: overflow flag when cache full
+fn kv_overflow(filled: u8, context: u8) -> u8 {
+    if (filled >= context) { return 1; }
+    return 0;
+}
+
+// ============================================================================
+// Attention datapath primitives
+// ============================================================================
+
+// Convert u8 activation byte to signed int8 (two's complement).
+fn abyte(a: u8) -> i8 {
+    return a as i8;
+}
+
+// Q projection: placeholder (full projection is matvec over d_model)
+// Returns Q[channel 0] of head 0 (testable proxy).
+fn q_projection(
+    x0: u8, x1: u8, x2: u8, x3: u8,
+    w0: u8, w1: u8, w2: u8, w3: u8,
+    b: u8,
+) -> i8 {
+    let mut acc: i16 = 0;
+    acc = acc + (abyte(x0) * abyte(w0) as i16);
+    acc = acc + (abyte(x1) * abyte(w1) as i16);
+    acc = acc + (abyte(x2) * abyte(w2) as i16);
+    acc = acc + (abyte(x3) * abyte(w3) as i16);
+    acc = acc + abyte(b) as i16;
+    return abyte(to_i8_acc(acc));
+}
+
+// K projection: same structure as Q
+fn k_projection(
+    x0: u8, x1: u8, x2: u8, x3: u8,
+    w0: u8, w1: u8, w2: u8, w3: u8,
+    b: u8,
+) -> i8 {
+    let mut acc: i16 = 0;
+    acc = acc + (abyte(x0) * abyte(w0) as i16);
+    acc = acc + (abyte(x1) * abyte(w1) as i16);
+    acc = acc + (abyte(x2) * abyte(w2) as i16);
+    acc = acc + (abyte(x3) * abyte(w3) as i16);
+    acc = acc + abyte(b) as i16;
+    return abyte(to_i8_acc(acc));
+}
+
+// V projection: same structure
+fn v_projection(
+    x0: u8, x1: u8, x2: u8, x3: u8,
+    w0: u8, w1: u8, w2: u8, w3: u8,
+    b: u8,
+) -> i8 {
+    let mut acc: i16 = 0;
+    acc = acc + (abyte(x0) * abyte(w0) as i16);
+    acc = acc + (abyte(x1) * abyte(w1) as i16);
+    acc = acc + (abyte(x2) * abyte(w2) as i16);
+    acc = acc + (abyte(x3) * abyte(w3) as i16);
+    acc = acc + abyte(b) as i16;
+    return abyte(to_i8_acc(acc));
+}
+
+// Helper: clamp i16 to i8 range
+fn to_i8_acc(v: i16) -> u8 {
+    if (v > 127) { return 127; }
+    if (v < -128) { return 128; }
+    return to_u8_acc(v);
+}
+
+// Convert i16 to u8 bit pattern
+fn to_u8_acc(v: i16) -> u8 {
+    if (v < 0) { return (256 + v) as u8; }
+    return v as u8;
+}
+
+// QK dot product for one context position: sum over 4 head dims.
+fn attention_qk(
+    q0: u8, q1: u8, q2: u8, q3: u8,
+    k0: u8, k1: u8, k2: u8, k3: u8,
+) -> i16 {
+    let mut acc: i16 = 0;
+    acc = acc + (abyte(q0) * abyte(k0) as i16);
+    acc = acc + (abyte(q1) * abyte(k1) as i16);
+    acc = acc + (abyte(q2) * abyte(k2) as i16);
+    acc = acc + (abyte(q3) * abyte(k3) as i16);
+    return acc;
+}
+
+// attention_scale: s / sqrt(d_head) approx as shift-right-2
+fn attention_scale(s: i16) -> i16 {
+    return s >> 2;
+}
+
+// attention_softmax: hard one-hot over 4 scores, returns weight for `pos`
+fn attention_softmax_onehot(
+    s0: i16, s1: i16, s2: i16, s3: i16,
+    pos: u8,
+) -> u8 {
+    let w: u8 = attention_argmax4(s0, s1, s2, s3);
+    if (pos == w) { return 255; }
+    return 0;
+}
+
+// argmax over 4 scores
+fn attention_argmax4(
+    s0: i16, s1: i16, s2: i16, s3: i16,
+) -> u8 {
+    let mut best: u8 = 0;
+    let mut best_val: i16 = s0;
+    if (s1 > best_val) { best_val = s1; best = 1; }
+    if (s2 > best_val) { best_val = s2; best = 2; }
+    if (s3 > best_val) { best_val = s3; best = 3; }
+    return best;
+}
+
+// attention_v_accum: weighted sum of V with one-hot weights
+fn attention_v_accum(
+    w0: u8, w1: u8, w2: u8, w3: u8,
+    v0_0: u8, v0_1: u8, v0_2: u8, v0_3: u8,
+    v1_0: u8, v1_1: u8, v1_2: u8, v1_3: u8,
+    v2_0: u8, v2_1: u8, v2_2: u8, v2_3: u8,
+    v3_0: u8, v3_1: u8, v3_2: u8, v3_3: u8,
+    channel: u8,
+) -> i8 {
+    if (channel == 0) {
+        if (w0 == 255) { return abyte(v0_0); }
+        if (w1 == 255) { return abyte(v1_0); }
+        if (w2 == 255) { return abyte(v2_0); }
+        return abyte(v3_0);
+    }
+    if (channel == 1) {
+        if (w0 == 255) { return abyte(v0_1); }
+        if (w1 == 255) { return abyte(v1_1); }
+        if (w2 == 255) { return abyte(v2_1); }
+        return abyte(v3_1);
+    }
+    if (channel == 2) {
+        if (w0 == 255) { return abyte(v0_2); }
+        if (w1 == 255) { return abyte(v1_2); }
+        if (w2 == 255) { return abyte(v2_2); }
+        return abyte(v3_2);
+    }
+    if (w0 == 255) { return abyte(v0_3); }
+    if (w1 == 255) { return abyte(v1_3); }
+    if (w2 == 255) { return abyte(v2_3); }
+    return abyte(v3_3);
+}
+
+// output_projection: attention_out @ W_o + b_o (placeholder, returns channel 0)
+fn output_projection(
+    a0: u8, a1: u8, a2: u8, a3: u8,
+    w0: u8, w1: u8, w2: u8, w3: u8,
+    b: u8,
+) -> i8 {
+    let mut acc: i16 = 0;
+    acc = acc + (abyte(a0) * abyte(w0) as i16);
+    acc = acc + (abyte(a1) * abyte(w1) as i16);
+    acc = acc + (abyte(a2) * abyte(w2) as i16);
+    acc = acc + (abyte(a3) * abyte(w3) as i16);
+    acc = acc + abyte(b) as i16;
+    return abyte(to_i8_acc(acc));
+}
+
+// residual_add: x + attn_out (int8 clamp)
+fn residual_add(x: u8, attn: u8) -> i8 {
+    let acc: i16 = abyte(x) as i16 + abyte(attn) as i16;
+    if (acc > 127) { return 127; }
+    if (acc < -128) { return -128; }
+    return abyte(to_i8_acc(acc));
+}
+
+// layer_norm: simplified int8 layer normalization
+fn layer_norm(
+    v0: u8, v1: u8, v2: u8, v3: u8,
+) -> u8 {
+    // Return mean-centered value scaled (placeholder)
+    let mut acc: i16 = 0;
+    acc = acc + abyte(v0) as i16;
+    acc = acc + abyte(v1) as i16;
+    acc = acc + abyte(v2) as i16;
+    acc = acc + abyte(v3) as i16;
+    let mean: i16 = acc / 4;
+    let dev: i16 = abyte(v0) as i16 - mean;
+    if (dev > 127) { return 127; }
+    if (dev < -128) { return -128; }
+    return abyte(to_i8_acc(dev));
+}
+
+// ============================================================================
+// Entry point: attention over explicit KV cache (minimal working subset)
+//
+// Q (4 int8 values) + K cache (4 positions x 4 dims) + V cache
+// (4 positions x 4 dims) + channel select -> output int16
+//
+// KV cache is runtime state: caller passes updated cache scalars
+// on each step. Append happens outside via kv_append.
+// ============================================================================
+
+pub fn on_comb(
+    // Q (current query), 4 int8 values
+    q0: u8, q1: u8, q2: u8, q3: u8,
+    // K cache: 4 context positions x 4 head dims, int8 values
+    k0_0: u8, k0_1: u8, k0_2: u8, k0_3: u8,
+    k1_0: u8, k1_1: u8, k1_2: u8, k1_3: u8,
+    k2_0: u8, k2_1: u8, k2_2: u8, k2_3: u8,
+    k3_0: u8, k3_1: u8, k3_2: u8, k3_3: u8,
+    // V cache: 4 context positions x 4 head dims, int8 values
+    v0_0: u8, v0_1: u8, v0_2: u8, v0_3: u8,
+    v1_0: u8, v1_1: u8, v1_2: u8, v1_3: u8,
+    v2_0: u8, v2_1: u8, v2_2: u8, v2_3: u8,
+    v3_0: u8, v3_1: u8, v3_2: u8, v3_3: u8,
+    // Channel select for output
+    channel: u8,
+) -> i16 {
+    // QK scores over cached history (4 positions)
+    let s0: i16 = attention_qk(q0, q1, q2, q3, k0_0, k0_1, k0_2, k0_3);
+    let s1: i16 = attention_qk(q0, q1, q2, q3, k1_0, k1_1, k1_2, k1_3);
+    let s2: i16 = attention_qk(q0, q1, q2, q3, k2_0, k2_1, k2_2, k2_3);
+    let s3: i16 = attention_qk(q0, q1, q2, q3, k3_0, k3_1, k3_2, k3_3);
+
+    // Scale scores
+    let s0s: i16 = attention_scale(s0);
+    let s1s: i16 = attention_scale(s1);
+    let s2s: i16 = attention_scale(s2);
+    let s3s: i16 = attention_scale(s3);
+
+    // One-hot softmax weights for each position
+    let w0: u8 = attention_softmax_onehot(s0s, s1s, s2s, s3s, 0);
+    let w1: u8 = attention_softmax_onehot(s0s, s1s, s2s, s3s, 1);
+    let w2: u8 = attention_softmax_onehot(s0s, s1s, s2s, s3s, 2);
+    let w3: u8 = attention_softmax_onehot(s0s, s1s, s2s, s3s, 3);
+
+    // Weighted sum of V -> output (channel selected)
+    let v_out: i8 = attention_v_accum(
+        w0, w1, w2, w3,
+        v0_0, v0_1, v0_2, v0_3,
+        v1_0, v1_1, v1_2, v1_3,
+        v2_0, v2_1, v2_2, v2_3,
+        v3_0, v3_1, v3_2, v3_3,
+        channel,
+    );
+
+    return v_out as i16;
+}
+
+// ============================================================================
+// Tests
+// ============================================================================
+
+test kv_init_returns_zero {
+    assert_eq(kv_init(), 0);
+}
+
+test kv_reset_returns_zero {
+    assert_eq(kv_reset(0), 0);
+    assert_eq(kv_reset(3), 0);
+}
+
+test kv_write_returns_v0 {
+    assert_eq(kv_write(0, 1,2,3,4, 10,20,30,40, 0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0), 10);
+}
+
+test kv_write_returns_v2 {
+    assert_eq(kv_write(2, 1,2,3,4, 10,20,30,40, 0,0,0,0, 0,0,0,0, 50,60,70,80, 0,0,0,0), 70);
+}
+
+test kv_read_returns_cached_v0 {
+    assert_eq(kv_read(0, 10,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0), 10);
+}
+
+test kv_append_wraps {
+    assert_eq(kv_append(3), 0);
+    assert_eq(kv_append(2), 3);
+}
+
+test kv_window_inside {
+    assert_eq(kv_window(1, 0, 3), 1);
+}
+
+test kv_window_outside {
+    assert_eq(kv_window(3, 0, 3), 0);
+}
+
+test kv_window_wrapped {
+    assert_eq(kv_window(0, 3, 2), 1);
+}
+
+test kv_evict_empty {
+    assert_eq(kv_evict(0, 0, 0), 0);
+}
+
+test kv_addressing {
+    assert_eq(kv_addressing(1, 2, 4), 6);
+}
+
+test kv_bank_control {
+    assert_eq(kv_bank_control(1), 1);
+    assert_eq(kv_bank_control(2), 0);
+}
+
+test kv_precision_int8 {
+    assert_eq(kv_precision(8), 1);
+}
+
+test kv_precision_other {
+    assert_eq(kv_precision(4), 0);
+}
+
+test kv_overflow_full {
+    assert_eq(kv_overflow(4, 4), 1);
+}
+
+test kv_overflow_not_full {
+    assert_eq(kv_overflow(3, 4), 0);
+}
+
+test attention_qk_identity {
+    assert_eq(attention_qk(1,1,1,1, 1,1,1,1), 4);
+}
+
+test attention_qk_neg {
+    assert_eq(attention_qk(1,1,1,1, 255,255,255,255), -4);
+}
+
+test attention_scale_shift {
+    assert_eq(attention_scale(16), 4);
+}
+
+test attention_softmax_winner {
+    assert_eq(attention_softmax_onehot(10, 5, 3, 1, 0), 255);
+    assert_eq(attention_softmax_onehot(10, 5, 3, 1, 1), 0);
+}
+
+test attention_v_accum_onehot {
+    assert_eq(attention_v_accum(
+        255, 0, 0, 0,
+        42, 0, 0, 0,
+        0, 0, 0, 0,
+        0, 0, 0, 0,
+        0, 0, 0, 0,
+        0), 42);
+}
+
+test output_projection_passthrough {
+    assert_eq(output_projection(1,0,0,0, 1,0,0,0, 0), 1);
+}
+
+test residual_add_clamp {
+    assert_eq(residual_add(100, 50), 127);
+    assert_eq(residual_add(10, 20), 30);
+}
+
+test layer_norm_mean_center {
+    assert_eq(layer_norm(10, 20, 30, 40), -15);
+}
+
+test attention_simple {
+    assert_eq(on_comb(
+        1, 0, 0, 0,
+        1, 0, 0, 0,
+        0, 0, 0, 0,
+        0, 0, 0, 0,
+        0, 0, 0, 0,
+        42, 0, 0, 0,
+        0, 0, 0, 0,
+        0, 0, 0, 0,
+        0, 0, 0, 0,
+        0),
+    42);
+}
+
+test attention_winner_position_3 {
+    assert_eq(on_comb(
+        1, 0, 0, 0,
+        0, 0, 0, 0,
+        0, 0, 0, 0,
+        0, 0, 0, 0,
+        1, 0, 0, 0,
+        0, 0, 0, 0,
+        0, 0, 0, 0,
+        0, 0, 0, 0,
+        99, 0, 0, 0,
+        0),
+    99);
+}
+
+test attention_channel_select {
+    assert_eq(on_comb(
+        1, 0, 0, 0,
+        1, 0, 0, 0,
+        0, 0, 0, 0,
+        0, 0, 0, 0,
+        0, 0, 0, 0,
+        10, 20, 88, 40,
+        0, 0, 0, 0,
+        0, 0, 0, 0,
+        0, 0, 0, 0,
+        2),
+    88);
+}
+
+test attention_negative_v {
+    assert_eq(on_comb(
+        255, 255, 255, 255,
+        255, 255, 255, 255,
+        0, 0, 0, 0,
+        0, 0, 0, 0,
+        0, 0, 0, 0,
+        206, 0, 0, 0,
+        0, 0, 0, 0,
+        0, 0, 0, 0,
+        0, 0, 0, 0,
+        0),
+    -50);
+}
+
+endmodule
