@@ -15,12 +15,12 @@ Published artifacts: **Golden Ruler** numeric-format catalog with bit-exact conf
 | Track | Purpose | Status |
 |---|---|---|
 | TNF | Ternary network format and datapaths | ACTIVE |
-| B1 | Binary-weight datapaths | SIMULATION_READY |
+| B1 | Binary-weight datapaths | SYNTH_PASS_EVIDENCED \| PNR_BLOCKED |
 | t27c | `.t27` compiler | ACTIVE |
 | Open FPGA | Yosys / nextpnr-xilinx / bitstream tooling | PARTIALLY_PROVEN |
 | IGLA coder | Trained codegen checkpoint + honest 30-task A/B eval | EVAL_MEASURED (1/30 full_pass) |
 
-B1 is **SIMULATION_READY**, not **PROVEN**. Golden model, `.t27` spec, Verilog generation, and Icarus conformance pass bit-exact. PnR and own-bitstream are **BLOCKED** pending chipdb resolution. See `evidence/CHIPDB_PNR_BLOCKER.md`.
+B1 is **SYNTH_PASS_EVIDENCED**, not **PROVEN**. Golden model, `.t27` spec, Verilog generation, Icarus conformance, and Yosys `synth_xilinx` all pass. PnR and own-bitstream are **BLOCKED** pending chipdb resolution. See `evidence/CHIPDB_PNR_BLOCKER.md`.
 
 ## Reproduce B1
 
@@ -36,6 +36,23 @@ This runs:
 - Icarus bit-exact conformance
 
 Expected: all stages PASS.
+
+## B1 → GOLDEN bridge (latest)
+
+The trained checkpoint → B1 quantized weights → `.t27` spec → Verilog → Yosys synthesis path is complete through synthesis:
+
+| Step | Status | Evidence |
+|---|---|---|
+| Trained checkpoint → B1 weights | PASSED | `golden-bridge/tiny_mlp_reference.py` (BIAS_SCALE=256, Q8.8 bias) |
+| B1 weights → `.t27` spec | PASSED | `golden-bridge/exported/tiny_mlp_b1.t27` (9988 lines, 256 rows, weights baked as ±1) |
+| `.t27` spec → Verilog | PASSED | `t27c gen-verilog` (0.5.2), restructured generator `gen_restructured_verilog.py` |
+| Verilog → Icarus bit-exact | PASSED | **16384/16384** vectors match golden model, 0 errors |
+| Verilog → Yosys synthesis | PASSED | rc=0, 133532 cells, est. 105185 LCs, check: 0 problems |
+| Synthesis → PnR | BLOCKED | ChipDB integrity failure (`evidence/CHIPDB_PNR_BLOCKER.md`) |
+| PnR → own `.bit` | BLOCKED | PnR cannot complete |
+| Own `.bit` → board smoke | BLOCKED | No valid PnR/bitstream yet; no hardware access |
+
+Commit `5a6de009` — "B1 bridge: tiny model → synth PASS, evidence committed" (12 files, 94576 insertions). All artifacts, hashes, commands, and versions are recorded in `golden-bridge/exported/tiny_mlp_gen_manifest.json`; durable evidence lives in `golden-bridge/evidence/` (yosys log, testbench, 16384 test vectors, synthesis summary).
 
 ## Trained model: IGLA coder (honest A/B eval)
 
@@ -83,7 +100,7 @@ Target device: **Artix-7 XC7A200T-2** (ALINX AX7203, FBG484 package).
 | `.t27` compilation | PASSED |
 | Verilog generation | PASSED |
 | Icarus conformance | PASSED |
-| Yosys synthesis | PASSED |
+| Yosys synthesis | PASSED (133532 cells, est. 105185 LCs, check: 0 problems) |
 | ChipDB integrity | BLOCKED |
 | nextpnr-xilinx PnR | BLOCKED |
 | FASM | BLOCKED |
@@ -112,6 +129,7 @@ No fake PROVEN claims. No bitstream claim without real artifact.
 ├── AGENTS.md
 ├── Makefile
 ├── b1/                    # B1 binary-weight track (specs, golden, rtl, tests, evidence, docs)
+├── golden-bridge/         # B1 → GOLDEN bridge: checkpoint → B1 → .t27 → Verilog → Yosys → evidence
 ├── golden-training/       # GOLDEN EVAL: datasets, deterministic checkpoint inference, evidence
 ├── golden-chain/          # GOLDEN CHAIN: train → eval → evidence → register → release
 ├── fpga/                  # Open-source FPGA stack
@@ -137,34 +155,6 @@ Apache-2.0. See [LICENSE](LICENSE).
 
 - @gHashTag — Dmitrii Vasilev
 
-## B1 → GOLDEN bridge plan
-
-Connects the trained checkpoint to the B1 FPGA path:
-
-```text
-GOLDEN checkpoint
-  → B1 quantization (weights {-1, +1})
-  → B1 weight export
-  → .t27 spec
-  → t27c gen-verilog
-  → Icarus bit-exact conformance
-  → Yosys synthesis [PASSED]
-  → PnR [BLOCKED]
-  → own .bit [BLOCKED]
-  → board smoke [BLOCKED]
-```
-
-| Step | Status | Evidence |
-|---|---|---|
-| Trained checkpoint → B1 weights | HARNESS_READY | GOLDEN checkpoint exists; real quantizer pending |
-| B1 weights → `.t27` spec | PARTIAL | Specs exist; automated export pending |
-| `.t27` spec → Verilog | PASSED | `t27c gen-verilog` generates synthesizable Verilog |
-| Verilog → Icarus bit-exact | PASSED | 37/37 bit-exact tests vs golden models |
-| Verilog → Yosys synthesis | PASSED | B1 FPGA top, 7125 cells, no black boxes |
-| Synthesis → PnR | BLOCKED | ChipDB integrity failure |
-| PnR → own .bit | BLOCKED | PnR cannot complete |
-| Own .bit → board smoke | BLOCKED | No valid PnR/bitstream yet; no hardware access |
-
 ## Lamb Labs demo path
 
 What Niki can see in 2 minutes:
@@ -174,11 +164,13 @@ tiny model
   → B1 quantization
   → .t27 spec
   → t27c gen-verilog
-  → Icarus bit-exact conformance
-  → Yosys synthesis [PASSED]
+  → Icarus bit-exact conformance [PASSED: 16384/16384]
+  → Yosys synthesis [PASSED: rc=0, 133532 cells, est. 105185 LCs]
   → PnR [BLOCKED: chipdb integrity]
   → own .bit [BLOCKED]
   → board smoke [BLOCKED]
 ```
 
 Run `make b1-check` to reproduce the simulation layer end-to-end.
+
+Repository: [https://github.com/gHashTag/t27-lamb-labs/tree/master](https://github.com/gHashTag/t27-lamb-labs/tree/master)
