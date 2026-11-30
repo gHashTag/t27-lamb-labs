@@ -127,13 +127,17 @@ channel select, negative values.
 **Evidence manifest:** `t27b/evidence/kv_cache_evidence_manifest.json` — full
 command/version/hash/log record for every stage.
 
-## Demo 4: `kv_cache_full` (L2, production-shaped)
+## Demo 4: `kv_cache_full` (L2, minimal scalar subset verified)
 
 `t27b/specs/kv_cache_full.t27` — full KV-cache / attention primitive set with
 production-shaped contract (context=128, d_head=32, 4 heads, Q/K/V int8,
 accumulator int32, Q8.8 softmax). Working entry point uses minimal scalar
 subset (context=4, d_head=4) due to t27c 0.5.2 scalar-parameter lowering
 limit; full contract is defined in spec and golden model.
+
+**Scope:** minimal scalar subset implemented and verified through synthesis.
+Full production-shaped contract defined in spec and golden model;
+bringing generated implementation up to full contract is next step.
 
 Architecture:
 - layers = 1
@@ -151,15 +155,15 @@ Architecture:
 | Stage | Status | Evidence |
 |---|---|---|
 | `t27c check` | PASSED | 0 errors, 17 warnings (parameter count) |
-| `t27c gen-verilog` | PASSED | 834 lines of synthesizable Verilog |
-| Icarus conformance | PASSED | 7 / 7 vectors bit-exact vs golden model |
-| Yosys `synth_xilinx` | PASSED | `rc=0`, 3828 cells, est. LCs=2295, check: 0 problems |
+| `t27c gen-verilog` | PASSED | 834 lines (minimal scalar subset: context=4, d_head=4) |
+| Icarus conformance | PASSED | 7 / 7 vectors bit-exact (minimal scalar subset) |
+| Yosys `synth_xilinx` | PASSED | `rc=0`, 3828 cells, est. LCs=2295 (minimal scalar subset) |
 | PnR | NOT_STARTED | Blocked: chipdb integrity failure |
 
 **Golden model:** `t27b/golden/kv_cache_full_reference.py` — independent
 single-head attention covering first token, append, full context,
 overflow/window eviction, reset, channel select, negative values, and all
-20 primitives.
+20 primitives (context=128, d_head=32, 4 heads).
 
 **Evidence manifest:** `t27b/evidence/kv_cache_full_evidence_manifest.json` —
 full command/version/hash/log record for every stage.

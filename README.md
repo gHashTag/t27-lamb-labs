@@ -156,17 +156,23 @@ The `t27b` KV-cache / attention demo proves a minimal runtime-state path:
   -> evidence
 ```
 
+**Scope:** minimal scalar subset implemented and verified through synthesis.
+Full production-shaped contract defined in spec and golden model.
+
 | Stage | Status | Evidence |
 |---|---|---|
-| `.t27b` specification | PASS | 10 primitives |
-| Golden model | PASS | 8 scenarios |
-| Generated Verilog | PASS | 549 lines |
-| Icarus | PASS | 7 / 7 BITEXACT |
-| Yosys | PASS | 3,822 cells, 2,307 estimated LCs |
+| `.t27b` specification | PASS | 20 primitives defined; 4-primitive scalar subset verified |
+| Golden model | PASS | 8 scenarios (context=128, d_head=32, 4 heads) |
+| Generated Verilog | PASS | 834 lines (minimal scalar subset: context=4, d_head=4) |
+| Icarus | PASS | 7 / 7 BITEXACT (minimal scalar subset) |
+| Yosys | PASS | 3,828 cells, 2,295 estimated LCs (minimal scalar subset) |
 | PnR | BLOCKED | chipdb integrity |
 
 This is not a repetition of the B1 bridge. It extends the proven compile-time
-weight path with a runtime memory subsystem.
+weight path with a runtime memory subsystem. The full production-shaped
+contract (context=128, d_head=32, Q8.8 softmax, sliding-window policy) is
+defined in the spec and golden model; bringing the generated implementation
+up to that contract is the next implementation step.
 
 ## Current boundary
 
