@@ -1,0 +1,99 @@
+// t27b/specs/gate_control_demo.t27 — Minimal gate-control proof-of-concept.
+//
+// Demonstrates the gate-control layer for the open FPGA flow:
+//
+//   clk -> reset -> enable -> 8-bit counter -> LED
+//
+// This is level L1 of the PnR proof ladder: a minimal sequential design
+// that must pass t27c -> Verilog -> Icarus -> Yosys -> nextpnr -> FASM -> .bit.
+//
+// Gate-control primitives exposed as functions:
+//   gate_enable(en, val)  -> val when enable==1, else 0
+//   gate_reset(rst, val)  -> 0 when rst==1 (active high), else val
+//   gate_mux(sel, a, b)   -> b when sel==1, else a
+//
+// Entry point: pub fn on_comb(counter, enable, rst) -> result
+//   result = next-state counter value (LED = MSB of result)
+//
+// Status: PREPARED (spec compiles; gate-control verification pending).
+
+module GateControlDemo;
+
+// Convert enable gate: passes value only when enable is asserted.
+fn gate_enable(en: u8, val: u8) -> u8 {
+    if (en == 1) { return val; }
+    return 0;
+}
+
+// Convert reset gate: forces value to 0 when reset is asserted (active high).
+fn gate_reset(rst: u8, val: u8) -> u8 {
+    if (rst == 1) { return 0; }
+    return val;
+}
+
+// 2:1 multiplexer gate.
+fn gate_mux(sel: u8, a: u8, b: u8) -> u8 {
+    if (sel == 1) { return b; }
+    return a;
+}
+
+// Combinational next-state logic for the 8-bit counter.
+// Reset has priority: if rst==1, result is 0.
+// Otherwise: enable ? counter + 1 : counter.
+pub fn on_comb(
+    counter: u8,
+    enable: u8,
+    rst: u8,
+) -> u8 {
+    let r: u8 = gate_reset(rst, counter);
+    let inc: u8 = r + 1;
+    let held: u8 = gate_mux(enable, r, inc);
+    let nxt: u8 = gate_mux(rst, held, 0);
+    return nxt;
+}
+
+test gate_enable_passes_value {
+    assert_eq(gate_enable(1, 42), 42);
+}
+
+test gate_enable_blocks_value {
+    assert_eq(gate_enable(0, 42), 0);
+}
+
+test gate_reset_asserts {
+    assert_eq(gate_reset(1, 42), 0);
+}
+
+test gate_reset_passes {
+    assert_eq(gate_reset(0, 42), 42);
+}
+
+test gate_mux_selects_a {
+    assert_eq(gate_mux(0, 10, 20), 10);
+}
+
+test gate_mux_selects_b {
+    assert_eq(gate_mux(1, 10, 20), 20);
+}
+
+test counter_next_increments_when_enabled {
+    assert_eq(on_comb(5, 1, 0), 6);
+}
+
+test counter_next_holds_when_disabled {
+    assert_eq(on_comb(5, 0, 0), 5);
+}
+
+test counter_next_resets {
+    assert_eq(on_comb(200, 1, 1), 0);
+}
+
+test led_is_msb_of_counter {
+    // LED = MSB of counter result; computed via on_comb_led inline below
+    // 200 = 0b11001000 -> increment -> 201 = 0b11001001 -> MSB = 1
+    assert_eq(((on_comb(200, 1, 0) >> 7) & 1), 1);
+    // 100 = 0b01100100 -> hold -> 100 -> MSB = 0
+    assert_eq(((on_comb(100, 0, 0) >> 7) & 1), 0);
+}
+
+endmodule

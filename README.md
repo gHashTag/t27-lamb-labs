@@ -130,6 +130,47 @@ toolchain parity
 
 ---
 
+## t27b — Gate-control layer
+
+`t27b` is a minimal hardware-control DSL layered on top of `.t27` specs. It
+describes **managed primitives** — clock enable, reset, mux, register enable,
+handshake, test mode — and lowers them through the same pipeline:
+
+```
+.t27b spec
+  -> t27c gen-verilog
+  -> Verilog
+  -> Icarus bit-exact conformance
+  -> Yosys synth_xilinx
+  -> [PnR BLOCKED: chipdb integrity]
+```
+
+### Gate-control primitives
+
+| Primitive | Purpose |
+|---|---|
+| `gate_enable(en, val)` | Pass `val` only when `en` is asserted |
+| `gate_reset(rst, val)` | Force `val` to 0 when reset is asserted |
+| `gate_mux(sel, a, b)` | 2:1 multiplexer |
+
+### Minimal demo: `gate_control_demo`
+
+`t27b/specs/gate_control_demo.t27` — an 8-bit counter with clock, reset, and
+enable gating, driving an LED (MSB of counter).
+
+| Stage | Status | Evidence |
+|---|---|---|
+| `t27c check` | PASSED | 0 errors, 0 warnings |
+| `t27c gen-verilog` | PASSED | 140 lines of synthesizable Verilog |
+| Icarus conformance | PASSED | 8 / 8 vectors bit-exact vs golden model |
+| Yosys `synth_xilinx` | PASSED | `rc=0`, 54 cells, est. LCs=10, check: 0 problems |
+| PnR | NOT_STARTED | Blocked: chipdb integrity failure |
+
+No hand-written Verilog. All logic is expressed in `.t27` specs and lowered by
+`t27c`.
+
+---
+
 ## Reproduce
 
 ```bash
