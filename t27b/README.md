@@ -55,9 +55,10 @@ fundamental distinction from B1 binary weights.
 | `kv_window(start, len)` | Sliding window over cache |
 | `kv_precision(bits)` | K/V precision policy (int8, int4, ternary) |
 | `kv_bank(bank_id)` | Select SRAM/BRAM bank |
-| `attention_qk(q, k_bank)` | Q dot K^T over cached history |
+| `kv_addressing(pos, head)` | Linear address = pos * d_head + channel |
+| `attention_qk(q, k)` | Q dot K^T for one cache position |
 | `attention_softmax(scores)` | Fixed-point softmax over scores |
-| `attention_v_accum(w, v_bank)` | Weighted sum of V values |
+| `attention_v_accum(w, v)` | Weighted sum of V values |
 
 ## Demo 1: `gate_control_demo` (L1)
 
@@ -87,7 +88,7 @@ Architecture:
 
 | Stage | Status | Evidence |
 |---|---|---|
-| `t27c check` | PASSED | 0 errors, 2 warnings (scalar parameter count) |
+| `t27c check` | PASSED | 0 errors, 2 warnings |
 | `t27c gen-verilog` | PASSED | 264 lines of synthesizable Verilog |
 | Icarus conformance | PASSED | 6 / 6 vectors bit-exact vs golden model |
 | Yosys `synth_xilinx` | PASSED | `rc=0`, 3774 cells, est. LCs=2261, check: 0 problems |
@@ -96,6 +97,35 @@ Architecture:
 **Golden model:** `t27b/golden/kv_attention_reference.py` — independent
 single-head attention with Q8.8 fixed-point softmax, append-only KV cache,
 bit-exact contract.
+
+## Demo 3: `kv_cache_demo` (L2, extended)
+
+`t27b/specs/kv_cache_demo.t27` — full KV-cache primitive set with attention
+over explicit cache state.
+
+Architecture:
+- context_length = 4
+- d_head = 4
+- Q precision: int8
+- K/V precision: int8
+- Accumulator: int16
+- Softmax: hard one-hot (argmax = 255/256)
+- KV policy: append-only with sliding window eviction
+
+| Stage | Status | Evidence |
+|---|---|---|
+| `t27c check` | PASSED | 0 errors, 12 warnings (parameter count) |
+| `t27c gen-verilog` | PASSED | 549 lines of synthesizable Verilog |
+| Icarus conformance | PASSED | 7 / 7 vectors bit-exact vs golden model |
+| Yosys `synth_xilinx` | PASSED | `rc=0`, 3822 cells, est. LCs=2307, check: 0 problems |
+| PnR | NOT_STARTED | Blocked: chipdb integrity failure |
+
+**Golden model:** `t27b/golden/kv_cache_reference.py` — independent single-head
+attention covering first token, append, full context, overflow/window, reset,
+channel select, negative values.
+
+**Evidence manifest:** `t27b/evidence/kv_cache_evidence_manifest.json` — full
+command/version/hash/log record for every stage.
 
 ## KV-cache vs weights principle
 
@@ -125,13 +155,27 @@ iverilog -g2012 -o /tmp/tb_kvad t27b/tests/test_kv_attention_demo.v /tmp/kvad.v
 vvp /tmp/tb_kvad
 yosys -p 'read_verilog -sv /tmp/kvad.v; synth_xilinx -top KvAttentionDemo4x4'
 
+# Demo 3: kv_cache_demo
+t27c check t27b/specs/kv_cache_demo.t27
+t27c gen-verilog t27b/specs/kv_cache_demo.t27 > /tmp/kvcache.v
+iverilog -g2012 -o /tmp/tb_kvcache t27b/tests/test_kv_cache_demo.v /tmp/kvcache.v
+vvp /tmp/tb_kvcache
+yosys -p 'read_verilog -sv /tmp/kvcache.v; synth_xilinx -top KvCacheDemo4x4'
+
 # Golden model
-python3 t27b/golden/kv_attention_reference.py
+python3 t27b/golden/kv_cache_reference.py
 ```
 
 ## Rule
 
 No hand-written Verilog. All datapath and control logic must be expressed in
 `.t27` specs and lowered by `t27c`. If `t27c` cannot express a required
-primitive (e.g. full `kv_*` syntax), extend the compiler — do not edit
+primitive (e.g. full `kv_*` block syntax), extend the compiler — do not edit
 generated RTL manually.
+
+## PnR blocker
+
+`chipdb --test` FAILS on `xc7a200t.bin`. The likely cause is toolchain
+mismatch: `.bba` generated on Linux, `bbasm` built on macOS. See
+`evidence/CHIPDB_PNR_BLOCKER.md`. PnR is not retried until toolchain is
+aligned and `chipdb --test` passes.

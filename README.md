@@ -250,6 +250,35 @@ Architecture:
 single-head attention with Q8.8 fixed-point softmax, append-only KV cache,
 bit-exact contract.
 
+### Demo 3: `kv_cache_demo` (L2, extended)
+
+`t27b/specs/kv_cache_demo.t27` — full KV-cache primitive set with attention
+over explicit cache state.
+
+Architecture:
+- context_length = 4
+- d_head = 4
+- Q precision: int8
+- K/V precision: int8
+- Accumulator: int16
+- Softmax: hard one-hot (argmax = 255/256)
+- KV policy: append-only with sliding window eviction
+
+| Stage | Status | Evidence |
+|---|---|---|
+| `t27c check` | PASSED | 0 errors, 12 warnings (parameter count) |
+| `t27c gen-verilog` | PASSED | 549 lines of synthesizable Verilog |
+| Icarus conformance | PASSED | 7 / 7 vectors bit-exact vs golden model |
+| Yosys `synth_xilinx` | PASSED | `rc=0`, 3822 cells, est. LCs=2307, check: 0 problems |
+| PnR | NOT_STARTED | Blocked: chipdb integrity failure |
+
+**Golden model:** `t27b/golden/kv_cache_reference.py` — independent single-head
+attention covering first token, append, full context, overflow/window, reset,
+channel select, negative values.
+
+**Evidence manifest:** `t27b/evidence/kv_cache_evidence_manifest.json` — full
+command/version/hash/log record for every stage.
+
 ### KV-cache vs weights principle
 
 ```

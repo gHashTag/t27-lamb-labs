@@ -1,0 +1,172 @@
+{
+  "demo": "t27b KV-cache / attention (L2 proof ladder)",
+  "status": "SYNTH_PASS_EVIDENCED",
+  "pnr_status": "BLOCKED (chipdb integrity)",
+  "generated_at": "2026-11-30T16:00:00+00:00",
+
+  "spec": {
+    "path": "t27b/specs/kv_cache_demo.t27",
+    "sha256": "022783da876b335494a82100acfbbb3c5be119c699d4804159dcbca8469eeb40",
+    "architecture": {
+      "context_length": 4,
+      "d_head": 4,
+      "q_precision": "int8",
+      "kv_precision": "int8",
+      "accumulator": "int16",
+      "softmax": "hard one-hot (argmax = 255/256)",
+      "kv_policy": "append_only_windowed",
+      "principle": "weights = compile-time constant; KV cache = runtime state"
+    },
+    "primitives": [
+      "kv_write", "kv_read", "kv_append", "kv_window",
+      "kv_precision", "kv_bank", "kv_addressing",
+      "attention_qk", "attention_softmax", "attention_v_accum"
+    ],
+    "note": "KV-cache expressed as explicit scalar pass-through (t27c 0.5.2 lowers individual scalars, not arrays). Cache state is runtime state passed between calls."
+  },
+
+  "t27c": {
+    "version": "0.5.2",
+    "build": "0 commit unknown",
+    "check": {
+      "status": "PASSED",
+      "rc": 0,
+      "errors": 0,
+      "warnings": 12,
+      "log": "t27b/evidence/icarus/t27c_check.log",
+      "note": "Warnings are parameter-count and I8/U8 return-type warnings, not errors."
+    },
+    "gen_verilog": {
+      "status": "PASSED",
+      "rc": 0,
+      "output_path": "t27b/golden/kv_cache_demo.v",
+      "output_sha256": "6ea027e15e91a3590474ad32463775b07dba09b4a3e310a60ca20d4771900586",
+      "lines": 549
+    }
+  },
+
+  "golden_model": {
+    "path": "t27b/golden/kv_cache_reference.py",
+    "sha256": "dab438669f4d73377ca4f7ff17446c7f3b5bd4e005fb522554f51b5682b445dc",
+    "selftest": "PASS",
+    "test_scenarios": [
+      "first_token",
+      "append_token",
+      "full_context",
+      "context_overflow_window",
+      "reset_clear_cache",
+      "channel_select",
+      "negative_v_values",
+      "kv_write/read/append/window primitives",
+      "kv_precision/kv_bank/kv_addressing primitives",
+      "attention_qk / softmax_onehot / v_accum primitives"
+    ]
+  },
+
+  "icarus": {
+    "version": "Icarus Verilog 12.0 (stable)",
+    "testbench": {
+      "path": "t27b/tests/test_kv_cache_demo.v",
+      "sha256": "a99827ff04ce21f919b0e460bd4c00583961ca50c29636c1c619aa7020a3b4a7"
+    },
+    "status": "BITEXACT PASS",
+    "vectors": 7,
+    "passed": 7,
+    "failed": 0,
+    "log": "t27b/evidence/icarus/icarus_kv_cache.log",
+    "note": "All 7 vectors match golden model (kv_cache_reference.py)."
+  },
+
+  "yosys": {
+    "version": "0.67+post (git sha1 b8e7da6f40ae8f552c116bf6c359b07c6533e159, Release, AppleClang clang++ 21.0.0.21000099)",
+    "command": "yosys -p 'read_verilog -sv t27b/golden/kv_cache_demo.v; synth_xilinx -top KvCacheDemo4x4'",
+    "status": "PASSED",
+    "rc": 0,
+    "time_s": 18.15,
+    "log": "t27b/evidence/synth/yosys_kv_cache.log",
+    "final_stat": {
+      "cells": 3822,
+      "estimated_lcs": 2307,
+      "check_problems": 0,
+      "cell_breakdown": {
+        "IBUF": 299,
+        "LUT1": 359,
+        "LUT2": 840,
+        "LUT3": 404,
+        "LUT4": 1029,
+        "LUT5": 402,
+        "LUT6": 472,
+        "OBUF": 17,
+        "CARRY4": 566,
+        "MUXF7": 491,
+        "MUXF8": 182
+      },
+      "submodules": 1239,
+      "processes": 0
+    },
+    "note": "No PROC_DLATCH segfault (fixed by restructured RTL pattern)."
+  },
+
+  "toolchain_alignment": {
+    "status": "BLOCKED",
+    "blocker": "chipdb integrity failure",
+    "nextpnr_xilinx": {
+      "source_commit": "bc9b234",
+      "build_path": "fpga/pnr/nextpnr-xilinx/build/",
+      "built": true,
+      "installed_as_command": false
+    },
+    "bbasm": {
+      "build_path": "fpga/pnr/nextpnr-xilinx/build/bbasm",
+      "built": true,
+      "installed_as_command": false
+    },
+    "bbaexport_py": {
+      "path": "fpga/pnr/nextpnr-xilinx/xilinx/python/bbaexport.py",
+      "exists": true
+    },
+    "prjxray_db": {
+      "path": "fpga/pnr/nextpnr-xilinx/external/prjxray-db",
+      "exists": false,
+      "note": "External submodule not populated; required for chipdb --test"
+    },
+    "artifacts": {
+      "xc7a200t.bba": {
+        "exists": false,
+        "note": "Not generated yet; requires bbaexport.py run on Linux host"
+      },
+      "xc7a200t.bin": {
+        "exists": false,
+        "note": "Not generated yet; requires bbasm on .bba"
+      }
+    },
+    "chipdb_test": {
+      "status": "CANNOT_RUN",
+      "reason": "chipdb command not available; no prjxray-db; macOS host"
+    },
+    "unblock_paths": [
+      "Rebuild nextpnr-xilinx + bbasm on Linux (w3070) with same openXC7/prjxray database",
+      "Use prebuilt Linux x86_64 nextpnr-xilinx binary compatible with .bba format",
+      "Rebuild .bba and .bin with matching bbaexport.py/bbasm versions in one toolchain"
+    ],
+    "rule": "Do not retry PnR until chipdb --test passes."
+  },
+
+  "pnr_ladder": {
+    "L0_chipdb_test": "BLOCKED (toolchain parity)",
+    "L1_gate_control_demo_pnr": "NOT_STARTED",
+    "L2_kv_cache_demo_pnr": "NOT_STARTED",
+    "L3_b1_top_pnr": "NOT_STARTED",
+    "L4_fasm": "NOT_STARTED",
+    "L5_own_bitstream": "NOT_STARTED",
+    "L6_ax7203_board_smoke": "NOT_STARTED"
+  },
+
+  "evidence_files": {
+    "t27c_check": "t27b/evidence/icarus/t27c_check.log",
+    "icarus_log": "t27b/evidence/icarus/icarus_kv_cache.log",
+    "yosys_log": "t27b/evidence/synth/yosys_kv_cache.log"
+  },
+
+  "rule": "No hand-written Verilog. All logic expressed in .t27 specs and lowered by t27c. No PROVEN claims without independent reproducible verification."
+}
