@@ -143,6 +143,31 @@ weights = compile-time constant -> hardcoded into silicon
 KV cache = runtime state -> memory subsystem, scheduler, precision contract
 ```
 
+## t27b KV-cache / attention
+
+The `t27b` KV-cache / attention demo proves a minimal runtime-state path:
+
+```text
+.t27b spec
+  -> golden model
+  -> t27c-generated Verilog
+  -> Icarus bit-exact verification
+  -> Yosys Xilinx synthesis
+  -> evidence
+```
+
+| Stage | Status | Evidence |
+|---|---|---|
+| `.t27b` specification | PASS | 10 primitives |
+| Golden model | PASS | 8 scenarios |
+| Generated Verilog | PASS | 549 lines |
+| Icarus | PASS | 7 / 7 BITEXACT |
+| Yosys | PASS | 3,822 cells, 2,307 estimated LCs |
+| PnR | BLOCKED | chipdb integrity |
+
+This is not a repetition of the B1 bridge. It extends the proven compile-time
+weight path with a runtime memory subsystem.
+
 ## Current boundary
 
 This repository demonstrates a working path through synthesis.
