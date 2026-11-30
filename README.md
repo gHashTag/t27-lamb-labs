@@ -43,6 +43,23 @@ and Yosys Xilinx synthesis.
 | Own bitstream | BLOCKED | Awaiting valid PnR |
 | Board smoke | NOT_STARTED | Awaiting own bitstream |
 
+Bridge implementation: [5a6de009](https://github.com/gHashTag/t27-lamb-labs/commit/5a6de009)
+
+This is a working synthesis-ready bridge, not a concept.
+
+The initial monolithic `on_comb` structure caused a Yosys `PROC_DLATCH`
+segfault (`rc=139`). The RTL was restructured, and the bridge now completes
+`synth_xilinx` successfully (`rc=0`) with zero check problems.
+
+## Bridge hardening
+
+| Before | After |
+|---|---|
+| Monolithic `on_comb` | Restructured RTL |
+| Yosys `PROC_DLATCH` segfault | `synth_xilinx` rc=0 |
+| No synthesis evidence | 133,532 cells, 105,185 estimated LCs |
+| No conformance evidence | 16,384 / 16,384 bit-exact vectors |
+
 ## B1 bridge results
 
 - `.t27` specification: 256 lines
