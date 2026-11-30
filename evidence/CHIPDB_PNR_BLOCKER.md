@@ -30,12 +30,23 @@ ERROR: Assert `wire == wire2' failed in common/archcheck.cc:48.
 |---|---|---|---|
 | `xc7a200t.bba` | 978,648,324 bytes | `21b90d5d8e262ac3effd1fd0b72ffb050a25c0743f48eff86d289e17d7982b7e` | complete (`.pop` terminator present) |
 | `xc7a200t.bin` | 331,359,856 bytes | `3f05e8b4f9f9d4538f190d684b6cc38d62451f44f5a61c7e5262761ad4d96517` | FAILS `chipdb --test` |
+| `t27b/specs/gate_control_demo.t27` | — | — | PASSED t27c check |
+| `t27b/golden/gate_control_demo.v` | 140 lines | — | Yosys synth_xilinx PASS (rc=0, 54 cells, est. LCs=10) |
+| `t27b/tests/test_gate_control_demo.v` | — | — | Icarus 8/8 BITEXACT |
+| `t27b/specs/kv_attention_demo.t27` | — | — | PASSED t27c check |
+| `t27b/golden/kv_attention_demo.v` | 264 lines | — | Yosys synth_xilinx PASS (rc=0, 3774 cells, est. LCs=2261) |
+| `t27b/tests/test_kv_attention_demo.v` | — | — | Icarus 6/6 BITEXACT |
+| `t27b/golden/kv_attention_reference.py` | — | — | Golden model self-test PASS |
 | `b1_bridge_demo.t27` | 203 bytes | `ac6c0da2a30af63072ffff78f1b679d34ebae5f4252d7e0f5ec0d4c35489ba48` | PASSED t27c |
 | `b1_bridge_demo.v` | 141 lines | `714b48dc56444c16745eece419a375bfebe32651283b951505097ca6c2c3f8c0` | Generated via `t27c gen-verilog` |
 | `b1_linear_layer.t27` | 287 bytes | `c6a526485fdc5c967b968a7dd9ebfaefbd4936ed7a8d965c43b3ffb26b265543` | PASSED t27c |
 | `b1_linear_layer.v` | 1346 cells | `2134c6ee631db4fd1bc2f90b3a83ec02d976e3417d4e2543829a6de41bc1f0fa` | Yosys synth_xilinx PASS |
-| `test_b1_bridge.v` | Icarus testbench | `16b8e8e1b4581650c191e49193de120d07d7ce03b444d844d344d844325c14b27245b254` | 4 vectors |
+| `test_b1_bridge.v` | Icarus testbench | `16b8e8e1b4581650c191e49193de120d07d7ce03b444d844d344d844325c14b254` | 4 vectors |
 | `ternary_mac_demo_top_200t_xc7a200tfbg484-2.bit` | 9,730,764 bytes | (tooling evidence only, not B1 PnR output) | Vivado-free generation |
+
+## Current blocker status
+
+`chipdb --test` still FAILS on `xc7a200t.bin`. The gate-control demo (`t27b/specs/gate_control_demo.t27`) and KV-cache attention demo (`t27b/specs/kv_attention_demo.t27`) both pass `t27c check`, Icarus bit-exact conformance, and Yosys `synth_xilinx` — but cannot proceed to PnR until the ChipDB integrity failure is resolved.
 
 ## Hypothesis
 
