@@ -1,0 +1,139 @@
+{
+  "generated_at": "2026-11-30T08:39:47.996068+00:00",
+  "module": "TinyMLPB1",
+  "bridge": "tiny model -> B1",
+  "status": "B1_SYNTH_PASS_EVIDENCED",
+  "spec": {
+    "path": "golden-bridge/exported/tiny_mlp_b1.t27",
+    "sha256": "0a3458ad69a64677d64ee8e03520d84471bd74c03f944cb428fba57c06fe4ba9",
+    "lines": 9988,
+    "rows_baked": 256,
+    "typecheck": "PASSED (0 errors, 0 warnings)",
+    "typecheck_cmd": "t27c check golden-bridge/exported/tiny_mlp_b1.t27",
+    "typecheck_tool": "t27c 0.5.2"
+  },
+  "checkpoint": {
+    "path": "golden-training/checkpoints/golden-train-real-2026-11-30-001/model.npz",
+    "sha256": "2d18d77b99abfa003fd8ffce3b4831cb408cfa73b1b7800e9e4f5f7fab753cee"
+  },
+  "golden_reference": {
+    "path": "golden-bridge/tiny_mlp_reference.py",
+    "sha256": "32d9bbe9d4166cc5c270119a941e3738185c16d4eb64048daefda220a3388bba",
+    "lines": 137,
+    "bias_scale": 256
+  },
+  "spec_generator": {
+    "path": "golden-bridge/gen_tiny_model_t27.py",
+    "sha256": "b2b63f782a555994d2f69113ef2577b3d424d59df16b3391bf427f58c4d94b3a"
+  },
+  "t27c": {
+    "version": "0.5.2",
+    "build": "0 commit unknown",
+    "cmd_gen_verilog": "t27c gen-verilog golden-bridge/exported/tiny_mlp_b1.t27 > golden-bridge/exported/tiny_mlp_b1.v",
+    "raw_output": {
+      "path": "golden-bridge/exported/tiny_mlp_b1.v",
+      "lines": 11099,
+      "note": "monolithic on_comb (256 nested if) — Yosys PROC_DLATCH segfault rc=139 on this file"
+    }
+  },
+  "restructured_verilog": {
+    "path": "golden-bridge/exported/tiny_mlp_b1_restructured.v",
+    "sha256": "e5d05e0acd1d3330664aa3958925c9bf60048e7a31f502dafb95793d883593e5",
+    "generator": {
+      "path": "golden-bridge/exported/gen_restructured_verilog.py",
+      "sha256": "b2b63f782a555994d2f69113ef2577b3d424d59df16b3391bf427f58c4d94b3a"
+    },
+    "lines": 20795,
+    "structure": "abyte + h0..h31 functions (verbatim from t27c output) + row0..row255 functions (one per output row) + continuous assigns + flat ternary mux on sel; no processes",
+    "note": "restructured to remove monolithic on_comb; generated, not hand-edited"
+  },
+  "icarus": {
+    "version": "Icarus Verilog 12.0 (stable)",
+    "cmd": "iverilog -g2012 -o /tmp/tb_tiny_mlp/tb /tmp/tb_tiny_mlp/tb_tiny_mlp_b1.v golden-bridge/exported/tiny_mlp_b1_restructured.v && vvp /tmp/tb_tiny_mlp/tb",
+    "testbench": {
+      "path": "golden-bridge/evidence/tb_tiny_mlp_b1.v",
+      "sha256": "a045aaed564be6f431d1e596339c28dfb0bee14a4a5df6883e26d801b49607d9",
+      "generator": "golden-bridge/exported/make_tb.py (sha256 d6ed265b34b393bfae3d37cd5bb6acc3f20f50366bf1132fab5b963df209cde7)"
+    },
+    "test_vectors": {
+      "count": 16384,
+      "inputs": "64 vectors x 256 rows",
+      "in_hex": {
+        "path": "golden-bridge/evidence/test_vectors_in.hex",
+        "sha256": "2446f40704bada6d1ef9512ba7df4a18be5386578aeebd51db6042285e23db2c"
+      },
+      "expected_hex": {
+        "path": "golden-bridge/evidence/test_vectors_exp.hex",
+        "sha256": "bae9892db16c3194ca237b86ee107fb1c621c291785e78a1d24c210cf337b99d"
+      },
+      "source": "golden-bridge/tiny_mlp_reference.py forward_x (BIAS_SCALE=256)"
+    },
+    "status": "BITEXACT PASS",
+    "result": "16384/16384 vectors match golden model, 0 errors"
+  },
+  "yosys": {
+    "version": "0.67+post (git sha1 b8e7da6f40ae8f552c116bf6c359b07c6533e159, Release, AppleClang clang++ 21.0.0.21000099)",
+    "cmd": "yosys -p 'read_verilog -sv golden-bridge/exported/tiny_mlp_b1_restructured.v; synth_xilinx -top TinyMLPB1'",
+    "proc_opt_stat": {
+      "status": "PASSED",
+      "rc": 0,
+      "cells": 7338,
+      "wires": 17074,
+      "note": "read_verilog -sv -> proc -> opt -> stat; no PROC_DLATCH segfault"
+    },
+    "synth_xilinx": {
+      "status": "PASSED",
+      "rc": 0,
+      "time_s": 594.12,
+      "log": {
+        "path": "golden-bridge/evidence/yosys_restructured_full.log",
+        "sha256": "7eb6fa7438bdeb34a41b5bbad94e47080f3a07f6de0c545b73621d9666d5137c"
+      },
+      "final_stat": {
+        "cells": 133532,
+        "wires": 67216,
+        "wire_bits": 344102,
+        "public_wires": 9756,
+        "public_wire_bits": 145132,
+        "ports": 12,
+        "port_bits": 76,
+        "submodules": 5699,
+        "processes": 0,
+        "cell_breakdown": {
+          "IBUF": 59,
+          "INV": 1190,
+          "LUT1": 2192,
+          "LUT2": 24889,
+          "LUT3": 86056,
+          "LUT4": 5194,
+          "LUT5": 3296,
+          "LUT6": 10639,
+          "OBUF": 17,
+          "CARRY4": 2293,
+          "MUXF7": 2277,
+          "MUXF8": 1129
+        }
+      },
+      "estimated_lcs": 105185,
+      "cells": 133532,
+      "check": {
+        "pass": "CHECK pass",
+        "check_problems": 0,
+        "note": "Checking module TinyMLPB1... Found and reported 0 problems."
+      },
+      "note": "Previously crashed with rc=139 (PROC_DLATCH segfault) on monolithic t27c on_comb; restructured RTL synthesizes cleanly"
+    }
+  },
+  "evidence": {
+    "directory": "golden-bridge/evidence/",
+    "files": [
+      "yosys_restructured_full.log",
+      "tb_tiny_mlp_b1.v",
+      "test_vectors_in.hex",
+      "test_vectors_exp.hex"
+    ],
+    "note": "durable evidence, not in /tmp"
+  },
+  "next_step": "PnR readiness — confirm nextpnr-xilinx and bbsm built from single source commit bc9b234, regenerate .bba/.bin, chipdb --test = PASS; then minimal PnR smoke on a small known design before B1 top",
+  "pnr_status": "NOT_STARTED"
+}
