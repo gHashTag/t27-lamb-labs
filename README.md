@@ -22,6 +22,44 @@ Published artifacts: **Golden Ruler** numeric-format catalog with bit-exact conf
 
 B1 is **SYNTH_PASS_EVIDENCED**, not **PROVEN**. Golden model, `.t27` spec, Verilog generation, Icarus conformance, and Yosys `synth_xilinx` all pass. PnR and own-bitstream are **BLOCKED** pending chipdb resolution. See `evidence/CHIPDB_PNR_BLOCKER.md`.
 
+## B1 bridge status
+
+STATUS: `SYNTH_PASS_EVIDENCED` | `PNR_BLOCKED`
+
+The B1 bridge demonstrates a complete path from a tiny trained-model
+representation to `.t27`, generated Verilog, bit-exact Icarus verification,
+and Yosys Xilinx synthesis.
+
+| Stage | Status | Evidence |
+|---|---|---|
+| Tiny model representation | PASSED | `golden-bridge/` |
+| `.t27` specification | PASSED | 256-line spec, weights encoded as +/-1 |
+| `t27c` typecheck | PASSED | Typecheck OK |
+| Verilog generation | PASSED | Restructured generated Verilog |
+| Icarus conformance | PASSED | 16,384 / 16,384 vectors bit-exact |
+| Yosys Xilinx synthesis | PASSED | `synth_xilinx` rc=0 |
+| Synthesis checks | PASSED | 0 problems |
+| PnR | BLOCKED | ChipDB integrity failure |
+| Own bitstream | BLOCKED | Awaiting valid PnR |
+| Board smoke | NOT_STARTED | Awaiting own bitstream |
+
+## B1 bridge results
+
+- `.t27` specification: 256 lines
+- Binary weights: +/-1
+- Icarus vectors: 16,384 / 16,384 bit-exact
+- Yosys synthesis: rc=0
+- Synthesis cells: 133,532
+- Estimated LCs: 105,185
+- Yosys check problems: 0
+- Evidence: `golden-bridge/evidence/`
+- Manifest: `tiny_mlp_gen_manifest.json`
+
+The bridge proves that a tiny model representation can be carried through
+`.t27`, Verilog generation, bit-exact simulation, and Xilinx-oriented synthesis.
+
+It does not yet prove place-and-route, an own bitstream, or board execution.
+
 ## Reproduce B1
 
 ```bash

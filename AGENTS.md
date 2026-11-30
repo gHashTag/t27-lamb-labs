@@ -80,6 +80,34 @@ If `t27c` cannot express a required feature:
 
 ---
 
+## B1 bridge policy
+
+The B1 bridge is `SYNTH_PASS_EVIDENCED`, not `PNR_PROVEN`.
+
+Do not claim:
+- PnR completion
+- own bitstream generation
+- board smoke
+- full-model FPGA inference
+
+Do claim only:
+- `.t27` typecheck
+- Verilog generation
+- Icarus bit-exact conformance
+- Yosys synthesis success
+- evidence and manifest existence
+
+PnR remains blocked until the toolchain is proven consistent:
+- `nextpnr-xilinx`
+- `bbasm`
+- `.bba`
+- `.bin`
+- `chipdb --test`
+
+Do not retry PnR until `chipdb --test` passes.
+
+---
+
 ## 5. Law Reference
 
 The seven **Invariant Laws (L1–L8)** are defined in [`docs/T27-CONSTITUTION.md`](docs/T27-CONSTITUTION.md#2--invariant-laws-never-change-without-constitutional-amendment):
