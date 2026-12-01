@@ -1,7 +1,7 @@
 # Milestones — t27-lamb-labs
 
 **Order:** M1 → M2 → M3 → M4 → M5 → M6  
-**Current status:** M1 BLOCKED (chipdb integrity), M2–M6 NOT_STARTED  
+**Current status:** M1 IN_PROGRESS — toolchain parity DONE (Linux-native chain built on givel-vps, 2026-12-01); `chipdb --test` PASS impossible upstream: known open defect gatecat/nextpnr-xilinx#96 (dup BEL `ILOGIC_X0Y149/CE1USED`). DoD re-scope decision pending owner. M2–M6 NOT_STARTED  
 **Honest statuses only:** no PROVEN claims without independent reproducible verification.
 
 ---
@@ -27,7 +27,10 @@ Lock and align the complete open FPGA toolchain:
 
 The current blocker is chipdb integrity:
 the `.bba` artifact is complete, but the generated `.bin` fails `chipdb --test`.
-The likely cause is a Linux/macOS toolchain mismatch.
+~~The likely cause is a Linux/macOS toolchain mismatch.~~ **REFUTED 2026-12-01:**
+the failure is a known upstream data defect (gatecat/nextpnr-xilinx#96, open) —
+a fully Linux-native chain reproduces it with a byte-identical `.bin`
+(see `evidence/CHIPDB_PNR_BLOCKER.md`).
 
 Do not retry PnR until chipdb --test passes.
 
