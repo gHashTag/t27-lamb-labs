@@ -50,14 +50,85 @@ ERROR: Assert `wire == wire2' failed in common/archcheck.cc:48.
 
 ## Hypothesis
 
-Version or patch mismatch between:
+~~Version or patch mismatch between `bbaexport.py` / `bbasm` / `nextpnr-xilinx` / prjxray database — toolchain mismatch is the likely cause.~~
 
-- `bbaexport.py` (used to generate `.bba` on w3070)
-- `bbasm` (used to convert `.bba` → `.bin` on macOS)
-- `nextpnr-xilinx` build (used for PnR on macOS)
-- openXC7 / prjxray database version
+**REFUTED 2026-12-01 (see M1 evidence below): a fully Linux-native chain produces a
+byte-identical `.bin` and still fails `chipdb --test`. The defect is in the chipdb
+DATA emitted by `bbaexport.py`, not in toolchain alignment.**
 
-The `.bba` was generated on Linux (w3070) and processed by `bbasm` built on macOS — toolchain mismatch is the likely cause.
+## M1 toolchain parity evidence — givel-vps, 2026-12-01
+
+Full Linux-native toolchain built from source at pinned commit `bc9b234`:
+
+```text
+bbaexport.py   Linux Python 3   (nextpnr-xilinx @ bc9b234)
+bbasm          Linux ELF 64     (built on givel-vps, gcc/cmake 3.28)
+nextpnr-xilinx Linux ELF 64     (built on givel-vps, same source tree)
+prjxray-db     artix7, 776 files (complete, matches macOS copy)
+```
+
+### Experiment A — xc7a200t: macOS `.bba` → Linux `bbasm`
+
+```text
+xc7a200t.bba       SHA-256 21b90d5d8e262ac3effd1fd0b72ffb050a25c0743f48eff86d289e17d7982b7e
+                   (transferred from macOS; sha256 verified on both ends)
+bbasm -l           rc=0, 6s
+xc7a200t_vps.bin   331,359,856 bytes
+                   SHA-256 3f05e8b4f9f9d4538f190d684b6cc38d62451f44f5a61c7e5262761ad4d96517
+```
+
+The resulting `.bin` is **byte-identical** to the `.bin` previously produced by
+macOS `bbasm` (same SHA-256). Platform-independent `bbasm` output is proven.
+`chipdb --test` on this byte-identical `.bin` (Linux `nextpnr-xilinx --test`)
+still fails, but with a diagnostic patch (`archcheck.cc` logs the offending name
+instead of a bare assert) the failure is now precisely identified:
+
+```text
+Info: Checking bel names..    PASS
+Info: Checking wire names..
+ERROR: DUPLICATE WIRE NAME: INT_L_X0Y249/ER1BEG_S0 (wire=0 wire2=78)
+```
+
+### Experiment B — xc7a35tcsg324-1: 100% Linux-native chain
+
+```text
+prjxray-db/artix7  → bbaexport.py (Linux) → xc7a35t_vps.bba (268,006,426 bytes,
+                   SHA-256 e7fea0aa96ab9a694de5b02093e56412dc8050cafe35c092eece1f20bd1d2603)
+bbasm -l (Linux)   → xc7a35t_vps.bin (93,020,240 bytes,
+                   SHA-256 c517023188f8c8aafa8627332ce19387ebe3dec37fb70162729aa675728fe90d)
+nextpnr-xilinx --test (Linux):
+ERROR: DUPLICATE BEL NAME: ILOGIC_X0Y149/CE1USED (bel=24 bel2=4)
+```
+
+### Conclusion
+
+1. `.bba` → `.bin` conversion is deterministic and platform-independent.
+2. `chipdb --test` fails because the chipdb contains **duplicate entity names**
+   emitted by `bbaexport.py` (or inconsistent in the prjxray-db pairing):
+   - xc7a35t: duplicate BEL `ILOGIC_X0Y149/CE1USED`
+   - xc7a200t: duplicate WIRE `INT_L_X0Y249/ER1BEG_S0`
+3. PnR remains BLOCKED by a **data-level** chipdb defect, not a toolchain defect.
+
+## New hypothesis (supersedes toolchain mismatch)
+
+**CONFIRMED AS KNOWN UPSTREAM DEFECT.** Duplicate BEL/wire records emitted by
+`bbaexport.py` are a known, still-open upstream bug:
+
+- gatecat/nextpnr-xilinx issue **#96** (opened 2025-06-15, state: open):
+  identical failure — `bel != bel2, name = ILOGIC_X0Y149/CE1USED` on
+  xc7a35tcpg236-1. Reporter: "This happens regardless of platform, environment,
+  or specific nextpnr-xilinx commit." Clean Ubuntu 22.04 / GCC 10 Docker repro.
+- YosysHQ/nextpnr issue **#1848** reports the same class of failure
+  (`bel != bel2 at X1Y1/ILOGIC_X0Y0.CE1USED`) for the merged 7-series flow.
+
+Implication for M1: the `chipdb --test PASS` acceptance criterion is
+**unachievable with upstream nextpnr-xilinx 7-series flow as-is** — upstream
+itself fails this check. The criterion should be re-scoped, e.g. to
+"PnR completes successfully despite the known upstream archcheck defect
+(gatecat#96)", since `--test` is a debug self-check, not a hard PnR
+prerequisite — though our earlier PnR failure (`spec_bel != BelId()` at
+`xilinx/pins.cc:669`) suggests the same duplicate-ILOGIC-BEL data may also
+break IO placement at PnR time.
 
 ## Unblock paths (one of)
 
