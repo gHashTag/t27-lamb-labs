@@ -1,0 +1,56 @@
+{
+  "what": "M2 PnR ladder evidence: chipdb --test (L0), counter smoke + gate_control_demo (L1)",
+  "generated_at": "2026-12-04T17:06:00+07:00",
+  "toolchain": {
+    "fork": "gHashTag/nextpnr-xilinx",
+    "branch": "fix/chipdb-duplicate-bel-wire",
+    "commits": ["bc9b23463", "80b635307", "bb7aed870", "ee4305fd7", "cb6a3c129", "4bf2cdbf2", "0c0318f49"],
+    "chipdb": "/tmp/xc7a200t_iob.bin 333156492 B (== /tmp/xc7a200t_fix.bin)",
+    "device": "xc7a200tfbg484-2",
+    "seed": 7
+  },
+  "runs": {
+    "L0_chipdb_test_35t": {
+      "status": "PASSED",
+      "command": "./build/nextpnr-xilinx --chipdb /tmp/xc7a35t_iob.bin --test",
+      "result": "RC=0, 0 ERROR/Assertion/warning matches",
+      "log": "fpga/pnr/evidence/chipdb_test_35t_iob.log"
+    },
+    "L0_chipdb_test_200t": {
+      "status": "PASSED",
+      "command": "./build/nextpnr-xilinx --chipdb /tmp/xc7a200t_fix.bin --test",
+      "result": "RC=0, stages Checking pip names / location data / all bels / all locations clean",
+      "log": "fpga/pnr/evidence/chipdb_test_200t_fix.log"
+    },
+    "L1_counter_smoke": {
+      "status": "PASSED",
+      "command": "./build/nextpnr-xilinx --chipdb /tmp/xc7a200t_iob.bin --json ../counter.json --xdc ../counter.xdc --fasm /tmp/counter.fasm --seed 7",
+      "result": "RC=0; 2 warnings 0 errors; post-route 40.18 MHz PASS at 12.00 MHz (post-place 69.22 MHz); 2 oversubscribed LUT slots relocated by fixupPlacement",
+      "fasm": "fpga/pnr/evidence/counter.fasm (128922 B, 3896 lines)",
+      "log": "fpga/pnr/evidence/pnr_counter_200t.log",
+      "note": "ad-hoc smoke; not a t27b ladder target"
+    },
+    "L1_gate_control_demo": {
+      "status": "PASSED",
+      "command": "./build/nextpnr-xilinx --chipdb /tmp/xc7a200t_iob.bin --json ../gate_control_demo.json --xdc ../gate_control_demo.xdc --fasm /tmp/gate_control_demo.fasm --seed 7",
+      "result": "RC=0; 4 warnings 0 errors; all 36 pads bound; utilisation SLICE_LUTX 21, PAD 36/582, IOB33_INBUF_EN 27, IOB33_OUTBUF 9",
+      "fasm": "fpga/pnr/evidence/gate_control_demo.fasm (47426 B)",
+      "log": "fpga/pnr/evidence/pnr_gate_control_demo_200t.log",
+      "netlist": "fpga/pnr/gate_control_demo.json",
+      "netlist_sha256": "722c8f6b1e30c6df80f1cd1cf31501f26ebdaaa0c8b450fddc9bbe0f084c30a8",
+      "xdc_sha256": "4ca3eb51d68ee3a906bceea6d923a6498876ed3c98885494f360f4569bb415d3",
+      "synth_log": "fpga/pnr/synth_gcd.log",
+      "synth_log_sha256": "58449163cb86aa27429c711604cdd28bb89d03e05e868fe9b06adb1bed95dac0",
+      "timing_note": "combinational netlist (0 FFs): no clocked timing report produced by nextpnr; M2 L1 timing deliverable recorded as N/A"
+    }
+  },
+  "fasm_sha256": {
+    "counter.fasm": "79fa5fe97ec125527bc7615e097f08784425561eb422036430fad6dd7fbec367",
+    "gate_control_demo.fasm": "6f149ca2e18392446e54e91840ac6d834586478437308edcfdb7af23bca0024f"
+  },
+  "pnr_log_sha256": {
+    "pnr_counter_200t.log": "ddbe6a5b732a5c103eb0e9a63c98f3652bd67d919ec4ec35162f34e7d1834413",
+    "pnr_gate_control_demo_200t.log": "cf0f565da8f4d91496167c23265628ada27d475f65864b8326a9f92d28cc5846"
+  },
+  "rule": "No PROVEN claims without independent reproducible verification. Bitstream generation (fasm2frames/xc7frames2bit) NOT_STARTED."
+}

@@ -1,0 +1,394 @@
+Info: Propagating clock constraints...
+Info: Packing constants..
+Info: Inserting IO buffers..
+Info:     IO port 'clk' driven by IBUF '$iopadmap$GateControlDemo.clk'
+Info:     IO port 'en' driven by IBUF '$iopadmap$GateControlDemo.en'
+Info:     IO port 'ready' driven by OBUF '$iopadmap$GateControlDemo.ready'
+Info:     IO port 'rst_n' driven by IBUF '$iopadmap$GateControlDemo.rst_n'
+Info:     IO port 'counter[0]' driven by IBUF '$iopadmap$GateControlDemo.counter'
+Info:     IO port 'counter[1]' driven by IBUF '$iopadmap$GateControlDemo.counter_1'
+Info:     IO port 'counter[2]' driven by IBUF '$iopadmap$GateControlDemo.counter_2'
+Info:     IO port 'counter[3]' driven by IBUF '$iopadmap$GateControlDemo.counter_3'
+Info:     IO port 'counter[4]' driven by IBUF '$iopadmap$GateControlDemo.counter_4'
+Info:     IO port 'counter[5]' driven by IBUF '$iopadmap$GateControlDemo.counter_5'
+Info:     IO port 'counter[6]' driven by IBUF '$iopadmap$GateControlDemo.counter_6'
+Info:     IO port 'counter[7]' driven by IBUF '$iopadmap$GateControlDemo.counter_7'
+Info:     IO port 'enable[0]' driven by IBUF '$iopadmap$GateControlDemo.enable'
+Info:     IO port 'enable[1]' driven by IBUF '$iopadmap$GateControlDemo.enable_1'
+Info:     IO port 'enable[2]' driven by IBUF '$iopadmap$GateControlDemo.enable_2'
+Info:     IO port 'enable[3]' driven by IBUF '$iopadmap$GateControlDemo.enable_3'
+Info:     IO port 'enable[4]' driven by IBUF '$iopadmap$GateControlDemo.enable_4'
+Info:     IO port 'enable[5]' driven by IBUF '$iopadmap$GateControlDemo.enable_5'
+Info:     IO port 'enable[6]' driven by IBUF '$iopadmap$GateControlDemo.enable_6'
+Info:     IO port 'enable[7]' driven by IBUF '$iopadmap$GateControlDemo.enable_7'
+Info:     IO port 'result[0]' driven by OBUF '$iopadmap$GateControlDemo.result'
+Info:     IO port 'result[1]' driven by OBUF '$iopadmap$GateControlDemo.result_1'
+Info:     IO port 'result[2]' driven by OBUF '$iopadmap$GateControlDemo.result_2'
+Info:     IO port 'result[3]' driven by OBUF '$iopadmap$GateControlDemo.result_3'
+Info:     IO port 'result[4]' driven by OBUF '$iopadmap$GateControlDemo.result_4'
+Info:     IO port 'result[5]' driven by OBUF '$iopadmap$GateControlDemo.result_5'
+Info:     IO port 'result[6]' driven by OBUF '$iopadmap$GateControlDemo.result_6'
+Info:     IO port 'result[7]' driven by OBUF '$iopadmap$GateControlDemo.result_7'
+Info:     IO port 'rst[0]' driven by IBUF '$iopadmap$GateControlDemo.rst'
+Info:     IO port 'rst[1]' driven by IBUF '$iopadmap$GateControlDemo.rst_1'
+Info:     IO port 'rst[2]' driven by IBUF '$iopadmap$GateControlDemo.rst_2'
+Info:     IO port 'rst[3]' driven by IBUF '$iopadmap$GateControlDemo.rst_3'
+Info:     IO port 'rst[4]' driven by IBUF '$iopadmap$GateControlDemo.rst_4'
+Info:     IO port 'rst[5]' driven by IBUF '$iopadmap$GateControlDemo.rst_5'
+Info:     IO port 'rst[6]' driven by IBUF '$iopadmap$GateControlDemo.rst_6'
+Info:     IO port 'rst[7]' driven by IBUF '$iopadmap$GateControlDemo.rst_7'
+Info:     Constraining 'clk' to site 'IOB_X1Y127'
+Info:     Tile 'RIOB33_X105Y127'
+Info:     Constraining 'en' to site 'IOB_X0Y230'
+Info:     Tile 'LIOB33_X0Y229'
+Info:     Constraining 'ready' to site 'IOB_X1Y133'
+Info:     Tile 'RIOB33_X105Y133'
+Info:     Constraining 'rst_n' to site 'IOB_X1Y197'
+Info:     Tile 'RIOB33_X105Y197'
+Info:     Constraining 'counter[0]' to site 'IOB_X0Y229'
+Info:     Tile 'LIOB33_X0Y229'
+Info:     Constraining 'counter[1]' to site 'IOB_X0Y232'
+Info:     Tile 'LIOB33_X0Y231'
+Info:     Constraining 'counter[2]' to site 'IOB_X0Y231'
+Info:     Tile 'LIOB33_X0Y231'
+Info:     Constraining 'counter[3]' to site 'IOB_X0Y216'
+Info:     Tile 'LIOB33_X0Y215'
+Info:     Constraining 'counter[4]' to site 'IOB_X0Y215'
+Info:     Tile 'LIOB33_X0Y215'
+Info:     Constraining 'counter[5]' to site 'IOB_X0Y217'
+Info:     Tile 'LIOB33_X0Y217'
+Info:     Constraining 'counter[6]' to site 'IOB_X0Y207'
+Info:     Tile 'LIOB33_X0Y207'
+Info:     Constraining 'counter[7]' to site 'IOB_X1Y136'
+Info:     Tile 'RIOB33_X105Y135'
+Info:     Constraining 'enable[0]' to site 'IOB_X1Y131'
+Info:     Tile 'RIOB33_X105Y131'
+Info:     Constraining 'enable[1]' to site 'IOB_X1Y130'
+Info:     Tile 'RIOB33_X105Y129'
+Info:     Constraining 'enable[2]' to site 'IOB_X1Y113'
+Info:     Tile 'RIOB33_X105Y113'
+Info:     Constraining 'enable[3]' to site 'IOB_X1Y106'
+Info:     Tile 'RIOB33_X105Y105'
+Info:     Constraining 'enable[4]' to site 'IOB_X0Y84'
+Info:     Tile 'LIOB33_X0Y83'
+Info:     Constraining 'enable[5]' to site 'IOB_X0Y82'
+Info:     Tile 'LIOB33_X0Y81'
+Info:     Constraining 'enable[6]' to site 'IOB_X0Y81'
+Info:     Tile 'LIOB33_X0Y81'
+Info:     Constraining 'enable[7]' to site 'IOB_X0Y94'
+Info:     Tile 'LIOB33_X0Y93'
+Info:     Constraining 'result[0]' to site 'IOB_X1Y134'
+Info:     Tile 'RIOB33_X105Y133'
+Info:     Constraining 'result[1]' to site 'IOB_X1Y129'
+Info:     Tile 'RIOB33_X105Y129'
+Info:     Constraining 'result[2]' to site 'IOB_X1Y109'
+Info:     Tile 'RIOB33_X105Y109'
+Info:     Constraining 'result[3]' to site 'IOB_X1Y110'
+Info:     Tile 'RIOB33_X105Y109'
+Info:     Constraining 'result[4]' to site 'IOB_X1Y105'
+Info:     Tile 'RIOB33_X105Y105'
+Info:     Constraining 'result[5]' to site 'IOB_X0Y83'
+Info:     Tile 'LIOB33_X0Y83'
+Info:     Constraining 'result[6]' to site 'IOB_X0Y86'
+Info:     Tile 'LIOB33_X0Y85'
+Info:     Constraining 'result[7]' to site 'IOB_X0Y85'
+Info:     Tile 'LIOB33_X0Y85'
+Info:     Constraining 'rst[0]' to site 'IOB_X0Y89'
+Info:     Tile 'LIOB33_X0Y89'
+Info:     Constraining 'rst[1]' to site 'IOB_X0Y92'
+Info:     Tile 'LIOB33_X0Y91'
+Info:     Constraining 'rst[2]' to site 'IOB_X0Y97'
+Info:     Tile 'LIOB33_X0Y97'
+Info:     Constraining 'rst[3]' to site 'IOB_X0Y116'
+Info:     Tile 'LIOB33_X0Y115'
+Info:     Constraining 'rst[4]' to site 'IOB_X0Y120'
+Info:     Tile 'LIOB33_X0Y119'
+Info:     Constraining 'rst[5]' to site 'IOB_X0Y134'
+Info:     Tile 'LIOB33_X0Y133'
+Info:     Constraining 'rst[6]' to site 'IOB_X0Y133'
+Info:     Tile 'LIOB33_X0Y133'
+Info:     Constraining 'rst[7]' to site 'IOB_X1Y135'
+Info:     Tile 'RIOB33_X105Y135'
+Info: Generating input buffer for '$iopadmap$GateControlDemo.clk'
+Info: Generating input buffer for '$iopadmap$GateControlDemo.en'
+Info: Generating output buffer for '$iopadmap$GateControlDemo.ready'
+Info: Generating input buffer for '$iopadmap$GateControlDemo.rst_n'
+Info: Generating input buffer for '$iopadmap$GateControlDemo.counter'
+Info: Generating input buffer for '$iopadmap$GateControlDemo.counter_1'
+Info: Generating input buffer for '$iopadmap$GateControlDemo.counter_2'
+Info: Generating input buffer for '$iopadmap$GateControlDemo.counter_3'
+Info: Generating input buffer for '$iopadmap$GateControlDemo.counter_4'
+Info: Generating input buffer for '$iopadmap$GateControlDemo.counter_5'
+Info: Generating input buffer for '$iopadmap$GateControlDemo.counter_6'
+Info: Generating input buffer for '$iopadmap$GateControlDemo.counter_7'
+Info: Generating input buffer for '$iopadmap$GateControlDemo.enable'
+Info: Generating input buffer for '$iopadmap$GateControlDemo.enable_1'
+Info: Generating input buffer for '$iopadmap$GateControlDemo.enable_2'
+Info: Generating input buffer for '$iopadmap$GateControlDemo.enable_3'
+Info: Generating input buffer for '$iopadmap$GateControlDemo.enable_4'
+Info: Generating input buffer for '$iopadmap$GateControlDemo.enable_5'
+Info: Generating input buffer for '$iopadmap$GateControlDemo.enable_6'
+Info: Generating input buffer for '$iopadmap$GateControlDemo.enable_7'
+Info: Generating output buffer for '$iopadmap$GateControlDemo.result'
+Info: Generating output buffer for '$iopadmap$GateControlDemo.result_1'
+Info: Generating output buffer for '$iopadmap$GateControlDemo.result_2'
+Info: Generating output buffer for '$iopadmap$GateControlDemo.result_3'
+Info: Generating output buffer for '$iopadmap$GateControlDemo.result_4'
+Info: Generating output buffer for '$iopadmap$GateControlDemo.result_5'
+Info: Generating output buffer for '$iopadmap$GateControlDemo.result_6'
+Info: Generating output buffer for '$iopadmap$GateControlDemo.result_7'
+Info: Generating input buffer for '$iopadmap$GateControlDemo.rst'
+Info: Generating input buffer for '$iopadmap$GateControlDemo.rst_1'
+Info: Generating input buffer for '$iopadmap$GateControlDemo.rst_2'
+Info: Generating input buffer for '$iopadmap$GateControlDemo.rst_3'
+Info: Generating input buffer for '$iopadmap$GateControlDemo.rst_4'
+Info: Generating input buffer for '$iopadmap$GateControlDemo.rst_5'
+Info: Generating input buffer for '$iopadmap$GateControlDemo.rst_6'
+Info: Generating input buffer for '$iopadmap$GateControlDemo.rst_7'
+Info:     Created 36 PAD cells from:
+Info:             36x PAD
+Info: Preparing clocking...
+Info: Packing constants..
+Info: Packing cfg...
+Info: Packing PLLs...
+Info: Packing Gigabit Transceivers..
+Info: Packing global buffers...
+Info: Packing MUX[789]s..
+Info: Packing carries (atomic CARRY4)..
+Info:    Packed 0 CARRY4 cells into 0 chains (atomic).
+Info: router2 PRECYINIT fix: 0 CARRY4 cells, 0 constant carry pins disconnected
+Info: Packing LUTs..
+Info:     Created 21 SLICE_LUTX cells from:
+Info:              4x LUT2
+Info:              5x LUT3
+Info:              4x LUT4
+Info:              3x LUT5
+Info:              5x LUT6
+Info: Packing DRAM..
+Info:    Transformed 0 tied-low DRAM address inputs to be tied-high
+Info: Packing BRAM..
+Info: Packing DSPs..
+Info: Packing flipflops..
+Info:     local-const FF control: disconnected 0 SR(=GND) + 0 CE(=VCC) pins from global nets
+Info: Constrained 0 LUTFF pairs.
+
+Info: Annotating ports with timing budgets for target frequency 12.00 MHz
+Info: Checksum: 0x49b31070
+
+Info: Device utilisation:
+Info: 	          SLICE_LUTX:    21/269200     0%
+Info: 	           SLICE_FFX:     0/269200     0%
+Info: 	              CARRY4:     0/33650     0%
+Info: 	          PSEUDO_GND:     1/69165     0%
+Info: 	          PSEUDO_VCC:     1/69165     0%
+Info: 	               HARD0:     0/ 2000     0%
+Info: 	            RAMB18E1:     0/  730     0%
+Info: 	            FIFO18E1:     0/  365     0%
+Info: 	        RAMBFIFO36E1:     0/  365     0%
+Info: 	            RAMB36E1:     0/  365     0%
+Info: 	            FIFO36E1:     0/  365     0%
+Info: 	             DSP48E1:     0/  740     0%
+Info: 	                 PAD:    36/  582     6%
+Info: 	        IOB33_OUTBUF:     9/  500     1%
+Info: 	      IOB33_INBUF_EN:    27/  500     5%
+Info: 	IOB33M_TERM_OVERRIDE:     0/  240     0%
+Info: 	IOB33S_TERM_OVERRIDE:     0/  240     0%
+Info: 	 IOB33_TERM_OVERRIDE:     0/   20     0%
+Info: 	       PULL_OR_KEEP1:     0/  500     0%
+Info: 	            IDELAYE2:     0/  500     0%
+Info: 	        OLOGICE3_TFF:     0/  500     0%
+Info: 	      OLOGICE3_OUTFF:     0/  500     0%
+Info: 	       OLOGICE3_MISR:     0/  500     0%
+Info: 	           OSERDESE2:     0/  500     0%
+Info: 	        ILOGICE3_IFF:     0/  500     0%
+Info: 	ILOGICE3_ZHOLD_DELAY:     0/  500     0%
+Info: 	           ISERDESE2:     0/  500     0%
+Info: 	                BUFR:     0/   40     0%
+Info: 	               BUFIO:     0/   40     0%
+Info: 	          IDELAYCTRL:     0/   10     0%
+Info: 	            BUFGCTRL:     0/   32     0%
+Info: 	            PCIE_2_1:     0/    1     0%
+Info: 	               BSCAN:     0/    4     0%
+Info: 	                BUFG:     0/   32     0%
+Info: 	              BUFHCE:     0/  120     0%
+Info: 	            DCIRESET:     0/    1     0%
+Info: 	            DNA_PORT:     0/    1     0%
+Info: 	           EFUSE_USR:     0/    1     0%
+Info: 	           FRAME_ECC:     0/    1     0%
+Info: 	       GTPE2_CHANNEL:     0/   16     0%
+Info: 	        GTPE2_COMMON:     0/    4     0%
+Info: 	         IBUFDS_GTE2:     0/    8     0%
+Info: 	                ICAP:     0/    2     0%
+Info: 	            INVERTER:     0/  240     0%
+Info: 	          MMCME2_ADV:     0/   10     0%
+Info: 	           PLLE2_ADV:     0/   10     0%
+Info: 	           SELMUX2_1:     0/101950     0%
+Info: 	             STARTUP:     0/    1     0%
+Info: 	          USR_ACCESS:     0/    1     0%
+Info: 	              BUFFER:     0/   82     0%
+Info: 	                XADC:     0/    1     0%
+
+Info: Placed 72 cells based on constraints.
+Info: Creating initial placement for remaining 23 cells.
+Info:   initial placement placed 23/23 cells
+Info: Initial placement time 0.78s
+Info: Running simulated annealing placer.
+Info:   at iteration #1: temp = 1.000000, timing cost = 0, wirelen = 12850
+Info:   at iteration #5: temp = 0.500000, timing cost = 0, wirelen = 11288
+Info:   at iteration #10: temp = 0.125000, timing cost = 0, wirelen = 12977
+Info:   at iteration #15: temp = 0.056250, timing cost = 0, wirelen = 10591
+Info:   at iteration #20: temp = 0.045562, timing cost = 0, wirelen = 9382
+Info:   at iteration #25: temp = 0.026904, timing cost = 0, wirelen = 9783
+Info:   at iteration #30: temp = 0.019668, timing cost = 0, wirelen = 11110
+Info:   at iteration #35: temp = 0.016816, timing cost = 0, wirelen = 8574
+Info:   at iteration #40: temp = 0.013697, timing cost = 0, wirelen = 8926
+Info:   at iteration #45: temp = 0.011743, timing cost = 0, wirelen = 8734
+Info:   at iteration #50: temp = 0.010598, timing cost = 0, wirelen = 9673
+Info:   at iteration #55: temp = 0.008632, timing cost = 0, wirelen = 9574
+Info:   at iteration #60: temp = 0.008201, timing cost = 0, wirelen = 7242
+Info:   at iteration #65: temp = 0.006346, timing cost = 0, wirelen = 7849
+Info:   at iteration #70: temp = 0.005440, timing cost = 0, wirelen = 7115
+Info:   at iteration #75: temp = 0.005168, timing cost = 0, wirelen = 5670
+Info:   at iteration #80: temp = 0.004431, timing cost = 0, wirelen = 6025
+Info:   at iteration #85: temp = 0.003999, timing cost = 0, wirelen = 5124
+Info:   at iteration #90: temp = 0.003609, timing cost = 0, wirelen = 5339
+Info:   at iteration #95: temp = 0.003257, timing cost = 0, wirelen = 5025
+Info:   at iteration #100: temp = 0.003095, timing cost = 0, wirelen = 5043
+Info:   at iteration #105: temp = 0.002653, timing cost = 0, wirelen = 4820
+Info:   at iteration #110: temp = 0.002275, timing cost = 0, wirelen = 4846
+Info:   at iteration #115: temp = 0.001853, timing cost = 0, wirelen = 4832
+Info:   at iteration #120: temp = 0.001589, timing cost = 0, wirelen = 4610
+Info:   at iteration #125: temp = 0.001294, timing cost = 0, wirelen = 4487
+Info:   at iteration #130: temp = 0.001054, timing cost = 0, wirelen = 4355
+Info:   at iteration #135: temp = 0.000951, timing cost = 0, wirelen = 4193
+Info:   at iteration #140: temp = 0.000775, timing cost = 0, wirelen = 4188
+Info:   at iteration #145: temp = 0.000631, timing cost = 0, wirelen = 4136
+Info:   at iteration #150: temp = 0.000514, timing cost = 0, wirelen = 4047
+Info:   at iteration #155: temp = 0.000398, timing cost = 0, wirelen = 4065
+Info:   at iteration #160: temp = 0.000308, timing cost = 0, wirelen = 4045
+Info:   at iteration #165: temp = 0.000251, timing cost = 0, wirelen = 4051
+Info: Legalising relative constraints...
+Info:     moved 0 cells, 0 unplaced (after legalising chains)
+Info:   at iteration #170: temp = 0.000194, timing cost = 0, wirelen = 4020
+Info:   at iteration #175: temp = 0.000150, timing cost = 0, wirelen = 4001
+Info:   at iteration #180: temp = 0.000116, timing cost = 0, wirelen = 3994
+Info:   at iteration #185: temp = 0.000090, timing cost = 0, wirelen = 3988
+Info:   at iteration #190: temp = 0.000073, timing cost = 0, wirelen = 3984
+Info:   at iteration #195: temp = 0.000040, timing cost = 0, wirelen = 3976
+Info:   at iteration #200: temp = 0.000013, timing cost = 0, wirelen = 3975
+Info:   at iteration #205: temp = 0.000004, timing cost = 0, wirelen = 3975
+Info:   at iteration #210: temp = 0.000001, timing cost = 0, wirelen = 3975
+Info:   at iteration #215: temp = 0.000000, timing cost = 0, wirelen = 3975
+Info:   at iteration #220: temp = 0.000000, timing cost = 0, wirelen = 3975
+Info:   at iteration #222: temp = 0.000000, timing cost = 0, wirelen = 3975 
+Info: SA placement time 0.32s
+Warning: No clocks found in design
+
+Info: Checksum: 0x42803231
+Info: Running post-placement legalisation...
+Warning: fixupPlacement: slot with 8 unique inputs (>6): lut5=$abc$2484$lut\on_comb$func$/Users/playra/t27-lamb-labs/t27b/golden/gate_control_demo.v:117$3.on_comb_body.nxt[4](str1) lut6=$abc$2484$lut\on_comb$func$/Users/playra/t27-lamb-labs/t27b/golden/gate_control_demo.v:117$3.on_comb_body.nxt[2](str1)
+Info: fixupPlacement: relocated oversubscribed LUT '$abc$2484$lut\on_comb$func$/Users/playra/t27-lamb-labs/t27b/golden/gate_control_demo.v:117$3.on_comb_body.nxt[4]' to empty slot at SLICE_X6Y249/A6LUT
+Warning: fixupPlacement: slot with 7 unique inputs (>6): lut5=$abc$2484$lut$aiger2483$104(str1) lut6=$abc$2484$lut\on_comb$func$/Users/playra/t27-lamb-labs/t27b/golden/gate_control_demo.v:117$3.on_comb_body.nxt[1](str1)
+Info: fixupPlacement: relocated oversubscribed LUT '$abc$2484$lut$aiger2483$104' to empty slot at SLICE_X6Y249/B6LUT
+Info: Routing global clocks...
+Info: Running router2...
+Info: Setting up routing resources...
+Info: Running main router loop...
+Info:     iter=1 wires=1175 overused=27 overuse=27 archfail=NA
+Info:     iter=2 wires=1182 overused=0 overuse=0 archfail=0
+Info: 1000 slowest nets by runtime:
+        on_comb$func$/Users/playra/t27-lamb-labs/t27b/golden/gate_control_demo.v:117$3.on_comb_body.nxt[0]      1 243.0ms
+        on_comb$func$/Users/playra/t27-lamb-labs/t27b/golden/gate_control_demo.v:117$3.on_comb_body.nxt[6]      1 216.0ms
+        on_comb$func$/Users/playra/t27-lamb-labs/t27b/golden/gate_control_demo.v:117$3.on_comb_body.nxt[5]      1 143.2ms
+        on_comb$func$/Users/playra/t27-lamb-labs/t27b/golden/gate_control_demo.v:117$3.on_comb_body.nxt[3]      1 124.6ms
+        on_comb$func$/Users/playra/t27-lamb-labs/t27b/golden/gate_control_demo.v:117$3.on_comb_body.nxt[2]      1 122.7ms
+        on_comb$func$/Users/playra/t27-lamb-labs/t27b/golden/gate_control_demo.v:117$3.on_comb_body.nxt[4]      1 110.6ms
+        on_comb$func$/Users/playra/t27-lamb-labs/t27b/golden/gate_control_demo.v:117$3.on_comb_body.nxt[7]      1 53.5ms
+                      $techmap2499$auto$abc_ops_reintegrate.cc:450:reintegrate$2485.A[1]      3 40.6ms
+        on_comb$func$/Users/playra/t27-lamb-labs/t27b/golden/gate_control_demo.v:117$3.on_comb_body.nxt[1]      1 37.2ms
+                                             $techmap2498$abc$2484$lut$aiger2483$67.A[3]      1 18.7ms
+                      $techmap2499$auto$abc_ops_reintegrate.cc:450:reintegrate$2485.A[4]      3 17.1ms
+                                             $techmap2493$abc$2484$lut$aiger2483$94.A[0]      2 17.0ms
+                                            $techmap2490$abc$2484$lut$aiger2483$136.A[5]      6 14.1ms
+                                            $techmap2492$abc$2484$lut$aiger2483$115.A[0]      1 12.3ms
+                      $techmap2499$auto$abc_ops_reintegrate.cc:450:reintegrate$2485.A[0]      3 10.2ms
+                                            $techmap2490$abc$2484$lut$aiger2483$136.A[4]      3 9.6ms
+                      $techmap2499$auto$abc_ops_reintegrate.cc:450:reintegrate$2485.A[2]      8 9.5ms
+                                            $techmap2490$abc$2484$lut$aiger2483$136.A[0]      3 8.6ms
+                                             $techmap2498$abc$2484$lut$aiger2483$67.A[4]      1 8.3ms
+                                             $techmap2495$abc$2484$lut$aiger2483$76.A[0]      3 7.6ms
+                                            $techmap2492$abc$2484$lut$aiger2483$115.A[2]      4 6.6ms
+                                             $techmap2496$abc$2484$lut$aiger2483$61.A[0]      1 5.8ms
+                                            $techmap2494$abc$2484$lut$aiger2483$104.A[1]      3 5.7ms
+                                             $techmap2498$abc$2484$lut$aiger2483$67.A[5]      1 5.6ms
+                                             $techmap2489$abc$2484$lut$aiger2483$73.A[3]      1 5.4ms
+                      $techmap2499$auto$abc_ops_reintegrate.cc:450:reintegrate$2485.A[5]      6 5.1ms
+                                             $techmap2489$abc$2484$lut$aiger2483$73.A[2]      1 4.8ms
+                                            $techmap2494$abc$2484$lut$aiger2483$104.A[0]      2 4.4ms
+                                             $techmap2489$abc$2484$lut$aiger2483$73.A[1]      1 4.0ms
+                                             $techmap2493$abc$2484$lut$aiger2483$94.A[1]      3 3.8ms
+                                            $techmap2490$abc$2484$lut$aiger2483$136.A[1]      1 3.5ms
+                      $techmap2499$auto$abc_ops_reintegrate.cc:450:reintegrate$2485.A[3]      1 3.4ms
+                                             $techmap2496$abc$2484$lut$aiger2483$61.A[1]      1 2.9ms
+        $techmap2502$abc$2484$lut\on_comb$func$/Users/playra/t27-lamb-labs/t27b/golden/gate_control_demo.v:117$3.on_comb_body.nxt[4].A[3]      1 2.7ms
+                                             $techmap2497$abc$2484$lut$aiger2483$62.A[1]      1 2.3ms
+                                            $techmap2490$abc$2484$lut$aiger2483$136.A[2]      3 2.0ms
+                                             $techmap2498$abc$2484$lut$aiger2483$67.A[0]      1 1.8ms
+        $techmap2509$abc$2484$lut\on_comb$func$/Users/playra/t27-lamb-labs/t27b/golden/gate_control_demo.v:117$3.on_comb_body.nxt[6].A[3]      1 1.6ms
+                                            $techmap2490$abc$2484$lut$aiger2483$136.A[3]      3 1.5ms
+                                            $techmap2494$abc$2484$lut$aiger2483$104.A[2]      3 1.2ms
+                                             $techmap2498$abc$2484$lut$aiger2483$67.A[2]      1 1.0ms
+                                             $techmap2489$abc$2484$lut$aiger2483$73.A[0]      1 1.0ms
+                                             $techmap2498$abc$2484$lut$aiger2483$67.A[1]      1 0.9ms
+        $techmap2504$abc$2484$lut\on_comb$func$/Users/playra/t27-lamb-labs/t27b/golden/gate_control_demo.v:117$3.on_comb_body.nxt[2].A[4]      4 0.7ms
+                                             $techmap2497$abc$2484$lut$aiger2483$62.A[0]      1 0.6ms
+                                                                               result[7]      1 0.0ms
+                                                                                   ready      1 0.0ms
+                                                                               result[5]      1 0.0ms
+                                                                               result[1]      1 0.0ms
+                                                                               result[2]      1 0.0ms
+                                                                               result[4]      1 0.0ms
+                                                                               result[6]      1 0.0ms
+                                                                               result[3]      1 0.0ms
+                                                                         $PACKER_VCC_NET      1 0.0ms
+                                                                         $PACKER_GND_NET      0 0.0ms
+                                                                         $iopadmap$rst_n      0 0.0ms
+                                                                                  rst[7]      2 0.0ms
+                                                                                  rst[6]      2 0.0ms
+                                                                                  rst[5]      2 0.0ms
+                                                                                  rst[4]      2 0.0ms
+                                                                                  rst[3]      2 0.0ms
+                                                                                  rst[2]      2 0.0ms
+                                                                                  rst[1]      2 0.0ms
+                                                                                  rst[0]      2 0.0ms
+                                                                               result[0]      1 0.0ms
+                                                                               enable[7]      2 0.0ms
+                                                                               enable[6]      2 0.0ms
+                                                                               enable[5]      2 0.0ms
+                                                                               enable[4]      2 0.0ms
+                                                                               enable[3]      2 0.0ms
+                                                                               enable[2]      2 0.0ms
+                                                                               enable[1]      2 0.0ms
+                                                                               enable[0]      2 0.0ms
+                                                                            $iopadmap$en      0 0.0ms
+                                                                              counter[7]      2 0.0ms
+                                                                              counter[6]      2 0.0ms
+                                                                              counter[5]      2 0.0ms
+                                                                              counter[4]      2 0.0ms
+                                                                              counter[3]      2 0.0ms
+                                                                              counter[2]      2 0.0ms
+                                                                              counter[1]      2 0.0ms
+                                                                              counter[0]      2 0.0ms
+                                                                           $iopadmap$clk      0 0.0ms
+                                                                                   rst_n      2 0.0ms
+                                                                                      en      2 0.0ms
+                                                                                     clk      2 0.0ms
+Info: Router2 time 14.50s
+Info: Routing $PACKER_VCC_NET connections...
+Info:     $PACKER_VCC_NET: 1/1 sinks bridged (0 holdouts; max BFS 31)
+Info: Routing $PACKER_GND_NET connections...
+Info:     $PACKER_GND_NET: 0/0 sinks bridged (0 holdouts; max BFS 0)
+Info: Running post-routing legalisation...
+Warning: No clocks found in design
+
+4 warnings, 0 errors

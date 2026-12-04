@@ -1,0 +1,11 @@
+Info: Running architecture database integrity check.
+
+Info: Checking entity names.
+Info: Checking bel names..
+Info: Checking wire names..
+Info: Checking pip names..
+
+Info: Checking location data.
+Info: Checking all bels..
+Info: Checking all locations..
+
