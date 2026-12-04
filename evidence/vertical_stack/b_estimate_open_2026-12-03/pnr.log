@@ -1,0 +1,10 @@
+Warning: [current_design] isn't supported, ignoring (on line 7)
+Warning: [current_design] isn't supported, ignoring (on line 8)
+Warning: set_property: target get_nets not supported (on line 9)
+Warning: set_property: target get_nets not supported (on line 10)
+Info: Packing constants..
+Info: Inserting IO buffers..
+Info:     IO port 'led_r23' driven by OBUF '$iopadmap$ternary_mac_demo_top.led_r23'
+Info:     IO port 'led_t23' driven by OBUF '$iopadmap$ternary_mac_demo_top.led_t23'
+ERROR: Unable to constrain IO 'led_r23', device does not have a pin named 'R23'
+4 warnings, 1 error

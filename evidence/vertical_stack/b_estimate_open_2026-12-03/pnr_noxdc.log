@@ -1,0 +1,9 @@
+Info: Packing constants..
+Info: Inserting IO buffers..
+Info:     IO port 'led_r23' driven by OBUF '$iopadmap$ternary_mac_demo_top.led_r23'
+Info:     IO port 'led_t23' driven by OBUF '$iopadmap$ternary_mac_demo_top.led_t23'
+Info: Generating output buffer for '$iopadmap$ternary_mac_demo_top.led_r23'
+Info: Generating output buffer for '$iopadmap$ternary_mac_demo_top.led_t23'
+Info:     Created 2 PAD cells from:
+Info:              2x PAD
+ERROR: port led_r23 of type PAD has no IOSTANDARD property0 warnings, 1 error

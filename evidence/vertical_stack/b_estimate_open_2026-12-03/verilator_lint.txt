@@ -1,0 +1,25 @@
+%Warning-DECLFILENAME: ternary_mac_synth.v:11:8: Filename 'ternary_mac_synth' does not match MODULE name: 'ternary_mac_top'
+   11 | module ternary_mac_top (
+      |        ^~~~~~~~~~~~~~~
+                       ... For warning description see https://verilator.org/warn/DECLFILENAME?v=5.055
+                       ... Use "/* verilator lint_off DECLFILENAME */" and lint_on around source to disable this message.
+%Warning-TIMESCALEMOD: ternary_mac_synth.v:11:8: Timescale missing on this module as other modules have it (IEEE 1800-2023 3.14.2.3)
+   11 | module ternary_mac_top (
+      |        ^~~~~~~~~~~~~~~
+                       tb_ternary_mac.v:3:8: ... Location of module with timescale
+    3 | module tb_ternary_mac;
+      |        ^~~~~~~~~~~~~~
+                       ... For warning description see https://verilator.org/warn/TIMESCALEMOD?v=5.055
+                       ... Use "/* verilator lint_off TIMESCALEMOD */" and lint_on around source to disable this message.
+%Warning-PROCASSINIT: tb_ternary_mac.v:4:11: Procedural assignment to declaration with initial value: 'clk'
+                                           : ... note: In instance 'tb_ternary_mac'
+                                           : ... Location of variable initialization
+    4 |   reg clk=0, rst_n=0, en=1;
+      |           ^
+                      tb_ternary_mac.v:11:13: ... Location of variable process write
+                                            : ... Perhaps should initialize instead using a reset in this process
+   11 |   always #5 clk = ~clk;
+      |             ^~~
+                      ... For warning description see https://verilator.org/warn/PROCASSINIT?v=5.055
+                      ... Use "/* verilator lint_off PROCASSINIT */" and lint_on around source to disable this message.
+%Error: Exiting due to 3 warning(s)

@@ -1,0 +1,24 @@
+=== GATE_C3_START 2026-12-04T16:51:19+03:00 ===
+[0] env: db=/home/t27ssh/prjxray/database/artix7
+die dir: node_wires.json tileconn.json tilegrid.json 
+pkg dir: package_pins.csv part.json part.yaml 
+[1] yosys
+r1=0 json=13896364
+[2] nextpnr --fasm
+r2=0 fasm=378 lines
+pnr3 warnings=21
+[3] fasm2frames (try pkg part, fallback die part)
+-- part=xc7a200tfbg484-2 --
+f2f rc=0 frames=20230 lines
+  ImportError: cannot import name 'antlr_to_tuple' from partially initialized module 'fasm.parser' (most likely due to a circular import) (/home/t27ssh/prjxray_venv/lib/python3.11/site-packages/fasm/parser/__init__.py)
+f2f_part=xc7a200tfbg484-2
+[4] xc7frames2bit
+r4=0 bit=9730763 bytes
+[5] hashes
+83400a72b5f0df4e5f59a70affc2ba273dcfd1cfadad9dad1222dd225ecd4183  ternary_demo_gatec.json
+fb267236f37b862fde536b8b4e86683337a3b5ffdd36b17f9a3bf848dd85e141  ternary_demo.fasm
+15901725b18cde1938fcc751f64ae05c151cd08a3ae113026c7af387d6d81ec2  ternary_demo.frames
+6969fddc638a1299f74f0c29954e6e8f0eb51423274d495481ee4dfb1f4f62b2  ternary_demo_ax7203.bit
+dd94b00fc02cc2f706b9f72bfde1e20b9ef5c0dbd81d3ff31502efc0ed1b6b39  gatec2/pnr3.log
+4f76e53d3d80c7f6f6bc3ce59eb79d2acd3b19a75544ff62c9d155e8dc1645c6  gatec2/chain.log
+GATE_C3_STATUS: BITSTREAM_PRODUCED 2026-12-04T16:52:09+03:00

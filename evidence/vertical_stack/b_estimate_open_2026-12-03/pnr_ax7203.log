@@ -1,0 +1,286 @@
+Info: Packing constants..
+Info: Inserting IO buffers..
+Info:     IO port 'led_r23' driven by OBUF '$iopadmap$ternary_mac_demo_top.led_r23'
+Info:     IO port 'led_t23' driven by OBUF '$iopadmap$ternary_mac_demo_top.led_t23'
+Info:     Constraining 'led_r23' to site 'IOB_X0Y233'
+Info:     Tile 'LIOB33_X0Y233'
+Info:     Constraining 'led_t23' to site 'IOB_X0Y234'
+Info:     Tile 'LIOB33_X0Y233'
+Info: Generating output buffer for '$iopadmap$ternary_mac_demo_top.led_r23'
+Info: Generating output buffer for '$iopadmap$ternary_mac_demo_top.led_t23'
+Info:     Created 2 PAD cells from:
+Info:              2x PAD
+Info: Preparing clocking...
+Info: Packing constants..
+Info: Packing cfg...
+Info: Packing PLLs...
+Info: Packing Gigabit Transceivers..
+Info: Packing global buffers...
+Info: Packing MUX[789]s..
+Info: Packing carries (atomic CARRY4)..
+Info:    Packed 1 CARRY4 cells into 1 chains (atomic).
+Info: router2 PRECYINIT fix: 1 CARRY4 cells, 2 constant carry pins disconnected
+Info: Packing LUTs..
+Info:     Created 31 SLICE_LUTX cells from:
+Info:             31x LUT1
+Info: Packing DRAM..
+Info:    Transformed 0 tied-low DRAM address inputs to be tied-high
+Info: Packing BRAM..
+Info: Packing DSPs..
+Info: Packing flipflops..
+Info:     Created 6 SLICE_FFX cells from:
+Info:              6x FDRE
+Info:     local-const FF control: disconnected 6 SR(=GND) + 6 CE(=VCC) pins from global nets
+Info: Constrained 1 LUTFF pairs.
+
+Info: Annotating ports with timing budgets for target frequency 50.00 MHz
+Warning: timing analysis: 21 combinational loop(s) present in the netlist (commonly from abc9 mapped-network reintegration).  They are ignored by default: loops do not change the bitstream, but a genuine feedback path is a design error.  If unintended, re-synthesize without -abc9; set timing/ignoreLoops=false to make the timing analysis fail instead.
+Info: Checksum: 0x0ccdd0e4
+
+Info: Device utilisation:
+Info: 	          SLICE_LUTX:    31/269200     0%
+Info: 	           SLICE_FFX:     6/269200     0%
+Info: 	              CARRY4:     1/33650     0%
+Info: 	          PSEUDO_GND:     1/69165     0%
+Info: 	          PSEUDO_VCC:     1/69165     0%
+Info: 	               HARD0:     0/ 3960     0%
+Info: 	            RAMB18E1:     0/  730     0%
+Info: 	            FIFO18E1:     0/  365     0%
+Info: 	        RAMBFIFO36E1:     0/  365     0%
+Info: 	            RAMB36E1:     0/  365     0%
+Info: 	             DSP48E1:     0/  740     0%
+Info: 	                 PAD:     2/ 1062     0%
+Info: 	       IOB33M_OUTBUF:     0/  240     0%
+Info: 	       IOB33S_OUTBUF:     0/  240     0%
+Info: 	        IOB33_OUTBUF:     2/  500     0%
+Info: 	     IOB33M_INBUF_EN:     0/  240     0%
+Info: 	     IOB33S_INBUF_EN:     0/  240     0%
+Info: 	      IOB33_INBUF_EN:     0/  500     0%
+Info: 	IOB33M_TERM_OVERRIDE:     0/  240     0%
+Info: 	IOB33S_TERM_OVERRIDE:     0/  240     0%
+Info: 	 IOB33_TERM_OVERRIDE:     0/  500     0%
+Info: 	       PULL_OR_KEEP1:     0/  980     0%
+Info: 	            IDELAYE2:     0/  500     0%
+Info: 	        OLOGICE3_TFF:     0/  500     0%
+Info: 	      OLOGICE3_OUTFF:     0/  500     0%
+Info: 	       OLOGICE3_MISR:     0/  500     0%
+Info: 	           OSERDESE2:     0/  500     0%
+Info: 	        ILOGICE3_IFF:     0/  500     0%
+Info: 	ILOGICE3_ZHOLD_DELAY:     0/  500     0%
+Info: 	           ISERDESE2:     0/  500     0%
+Info: 	                BUFR:     0/   40     0%
+Info: 	               BUFIO:     0/   40     0%
+Info: 	          IDELAYCTRL:     0/   10     0%
+Info: 	            BUFGCTRL:     1/   32     3%
+Info: 	            PCIE_2_1:     0/    1     0%
+Info: 	               BSCAN:     0/    4     0%
+Info: 	                BUFG:     0/   32     0%
+Info: 	              BUFHCE:     0/  120     0%
+Info: 	            DCIRESET:     0/    1     0%
+Info: 	            DNA_PORT:     0/    1     0%
+Info: 	           EFUSE_USR:     0/    1     0%
+Info: 	           FRAME_ECC:     0/    1     0%
+Info: 	       GTPE2_CHANNEL:     0/   16     0%
+Info: 	        GTPE2_COMMON:     0/    4     0%
+Info: 	         IBUFDS_GTE2:     0/    8     0%
+Info: 	                ICAP:     0/    2     0%
+Info: 	            INVERTER:     0/  240     0%
+Info: 	          MMCME2_ADV:     0/   10     0%
+Info: 	        OLOGICE2_TFF:     0/  500     0%
+Info: 	      OLOGICE2_OUTFF:     0/  500     0%
+Info: 	           PLLE2_ADV:     0/   10     0%
+Info: 	           SELMUX2_1:     0/102950     0%
+Info: 	             STARTUP:     0/    1     0%
+Info: 	          USR_ACCESS:     0/    1     0%
+Info: 	              BUFFER:     0/   82     0%
+Info: 	        ILOGICE2_IFF:     0/  500     0%
+Info: 	       OLOGICE2_MISR:     0/  500     0%
+
+Info: HeAP congestion knobs: beta=0.400 spread_scale=2,1 alpha=0.080
+Info: Placed 5 cells based on constraints.
+Info: Creating initial analytic placement for 26 cells, random placement wirelen = 6887.
+Info:     at initial placer iter 0, wirelen = 26
+Info:     at initial placer iter 1, wirelen = 32
+Info:     at initial placer iter 2, wirelen = 23
+Info:     at initial placer iter 3, wirelen = 28
+Info: Running main analytical placer.
+Info:     at iteration #1, type ALL: wirelen solved = 24, spread = 145, legal = 194; time = 0.02s
+Warning: timing analysis: 21 combinational loop(s) present in the netlist (commonly from abc9 mapped-network reintegration).  They are ignored by default: loops do not change the bitstream, but a genuine feedback path is a design error.  If unintended, re-synthesize without -abc9; set timing/ignoreLoops=false to make the timing analysis fail instead.
+Info:     at iteration #2, type ALL: wirelen solved = 12, spread = 59, legal = 121; time = 0.02s
+Warning: timing analysis: 21 combinational loop(s) present in the netlist (commonly from abc9 mapped-network reintegration).  They are ignored by default: loops do not change the bitstream, but a genuine feedback path is a design error.  If unintended, re-synthesize without -abc9; set timing/ignoreLoops=false to make the timing analysis fail instead.
+Info:     at iteration #3, type ALL: wirelen solved = 15, spread = 51, legal = 119; time = 0.02s
+Warning: timing analysis: 21 combinational loop(s) present in the netlist (commonly from abc9 mapped-network reintegration).  They are ignored by default: loops do not change the bitstream, but a genuine feedback path is a design error.  If unintended, re-synthesize without -abc9; set timing/ignoreLoops=false to make the timing analysis fail instead.
+Info:     at iteration #4, type ALL: wirelen solved = 19, spread = 51, legal = 115; time = 0.02s
+Warning: timing analysis: 21 combinational loop(s) present in the netlist (commonly from abc9 mapped-network reintegration).  They are ignored by default: loops do not change the bitstream, but a genuine feedback path is a design error.  If unintended, re-synthesize without -abc9; set timing/ignoreLoops=false to make the timing analysis fail instead.
+Info:     at iteration #5, type ALL: wirelen solved = 23, spread = 51, legal = 97; time = 0.02s
+Warning: timing analysis: 21 combinational loop(s) present in the netlist (commonly from abc9 mapped-network reintegration).  They are ignored by default: loops do not change the bitstream, but a genuine feedback path is a design error.  If unintended, re-synthesize without -abc9; set timing/ignoreLoops=false to make the timing analysis fail instead.
+Info:     at iteration #6, type ALL: wirelen solved = 25, spread = 53, legal = 107; time = 0.02s
+Warning: timing analysis: 21 combinational loop(s) present in the netlist (commonly from abc9 mapped-network reintegration).  They are ignored by default: loops do not change the bitstream, but a genuine feedback path is a design error.  If unintended, re-synthesize without -abc9; set timing/ignoreLoops=false to make the timing analysis fail instead.
+Info:     at iteration #7, type ALL: wirelen solved = 31, spread = 49, legal = 69; time = 0.02s
+Warning: timing analysis: 21 combinational loop(s) present in the netlist (commonly from abc9 mapped-network reintegration).  They are ignored by default: loops do not change the bitstream, but a genuine feedback path is a design error.  If unintended, re-synthesize without -abc9; set timing/ignoreLoops=false to make the timing analysis fail instead.
+Info:     at iteration #8, type ALL: wirelen solved = 29, spread = 41, legal = 69; time = 0.02s
+Warning: timing analysis: 21 combinational loop(s) present in the netlist (commonly from abc9 mapped-network reintegration).  They are ignored by default: loops do not change the bitstream, but a genuine feedback path is a design error.  If unintended, re-synthesize without -abc9; set timing/ignoreLoops=false to make the timing analysis fail instead.
+Info:     at iteration #9, type ALL: wirelen solved = 39, spread = 51, legal = 105; time = 0.02s
+Warning: timing analysis: 21 combinational loop(s) present in the netlist (commonly from abc9 mapped-network reintegration).  They are ignored by default: loops do not change the bitstream, but a genuine feedback path is a design error.  If unintended, re-synthesize without -abc9; set timing/ignoreLoops=false to make the timing analysis fail instead.
+Info:     at iteration #10, type ALL: wirelen solved = 37, spread = 47, legal = 63; time = 0.02s
+Warning: timing analysis: 21 combinational loop(s) present in the netlist (commonly from abc9 mapped-network reintegration).  They are ignored by default: loops do not change the bitstream, but a genuine feedback path is a design error.  If unintended, re-synthesize without -abc9; set timing/ignoreLoops=false to make the timing analysis fail instead.
+Info:     at iteration #11, type ALL: wirelen solved = 39, spread = 47, legal = 59; time = 0.02s
+Warning: timing analysis: 21 combinational loop(s) present in the netlist (commonly from abc9 mapped-network reintegration).  They are ignored by default: loops do not change the bitstream, but a genuine feedback path is a design error.  If unintended, re-synthesize without -abc9; set timing/ignoreLoops=false to make the timing analysis fail instead.
+Info:     at iteration #12, type ALL: wirelen solved = 49, spread = 53, legal = 51; time = 0.02s
+Warning: timing analysis: 21 combinational loop(s) present in the netlist (commonly from abc9 mapped-network reintegration).  They are ignored by default: loops do not change the bitstream, but a genuine feedback path is a design error.  If unintended, re-synthesize without -abc9; set timing/ignoreLoops=false to make the timing analysis fail instead.
+Info: HeAP Placer Time: 0.46s
+Info:   of which solving equations: 0.02s
+Info:   of which spreading cells: 0.15s
+Info:   of which strict legalisation: 0.01s
+
+Info: Running simulated annealing placer for refinement.
+Warning: timing analysis: 21 combinational loop(s) present in the netlist (commonly from abc9 mapped-network reintegration).  They are ignored by default: loops do not change the bitstream, but a genuine feedback path is a design error.  If unintended, re-synthesize without -abc9; set timing/ignoreLoops=false to make the timing analysis fail instead.
+Info:   at iteration #1: temp = 0.000000, timing cost = 1, wirelen = 51
+Warning: timing analysis: 21 combinational loop(s) present in the netlist (commonly from abc9 mapped-network reintegration).  They are ignored by default: loops do not change the bitstream, but a genuine feedback path is a design error.  If unintended, re-synthesize without -abc9; set timing/ignoreLoops=false to make the timing analysis fail instead.
+Info:   at iteration #2: temp = 0.000000, timing cost = 1, wirelen = 51 
+Info: SA placement time 0.01s
+Warning: timing analysis: 21 combinational loop(s) present in the netlist (commonly from abc9 mapped-network reintegration).  They are ignored by default: loops do not change the bitstream, but a genuine feedback path is a design error.  If unintended, re-synthesize without -abc9; set timing/ignoreLoops=false to make the timing analysis fail instead.
+
+Info: Max frequency for clock 'chain[19]': 751.88 MHz (PASS at 50.00 MHz)
+
+Info: Slack histogram:
+Info:  legend: * represents 1 endpoint(s)
+Info:          + represents [1,1) endpoint(s)
+Info: [ 18670,  18721) |* 
+Info: [ 18721,  18772) |* 
+Info: [ 18772,  18823) | 
+Info: [ 18823,  18874) |* 
+Info: [ 18874,  18925) | 
+Info: [ 18925,  18976) | 
+Info: [ 18976,  19027) | 
+Info: [ 19027,  19078) | 
+Info: [ 19078,  19129) | 
+Info: [ 19129,  19180) | 
+Info: [ 19180,  19231) | 
+Info: [ 19231,  19282) | 
+Info: [ 19282,  19333) | 
+Info: [ 19333,  19384) | 
+Info: [ 19384,  19435) | 
+Info: [ 19435,  19486) | 
+Info: [ 19486,  19537) | 
+Info: [ 19537,  19588) | 
+Info: [ 19588,  19639) | 
+Info: [ 19639,  19690) |*** 
+Info: Checksum: 0xedc5c0de
+Info: Running post-placement legalisation...
+Info: post-place repair: relocated 10 stranded cluster(s)/cell(s) to valid bels
+Warning: timing analysis: 21 combinational loop(s) present in the netlist (commonly from abc9 mapped-network reintegration).  They are ignored by default: loops do not change the bitstream, but a genuine feedback path is a design error.  If unintended, re-synthesize without -abc9; set timing/ignoreLoops=false to make the timing analysis fail instead.
+Info: Routing global clocks...
+Info:     routing clock 'chain[19]'
+Info:     routing clock '$auto$clkbufmap.cc:269:execute$20415'
+Info:             failed to find a route using dedicated resources.
+Info: Running router2...
+Info: Setting up routing resources...
+Info: Running main router loop...
+Warning: timing analysis: 21 combinational loop(s) present in the netlist (commonly from abc9 mapped-network reintegration).  They are ignored by default: loops do not change the bitstream, but a genuine feedback path is a design error.  If unintended, re-synthesize without -abc9; set timing/ignoreLoops=false to make the timing analysis fail instead.
+Info:     iter=1 wires=275 overused=0 overuse=0 archfail=0
+Info: 1000 slowest nets by runtime:
+                                                                                    a[0]      2 30.2ms
+                                                                    $abc$20389$aiger$o39      1 25.3ms
+                                                                    $abc$20389$aiger$o40      1 24.1ms
+                                                                                    a[1]      2 3.6ms
+                                                                    $abc$20389$aiger$o36      2 2.6ms
+                                                                    $abc$20389$aiger$o30      1 2.4ms
+                                                                                    a[2]      1 2.2ms
+                                                                    $abc$20389$aiger$o34      1 1.7ms
+                                                                                chain[5]      1 1.7ms
+                                                                                chain[7]      1 1.4ms
+                                                                               chain[14]      1 1.3ms
+                                                                               chain[10]      1 1.2ms
+                                                                               chain[11]      1 1.2ms
+                                                                    $abc$20389$aiger$o18      1 1.2ms
+                                                                                chain[2]      1 1.2ms
+                                                                                chain[6]      1 1.1ms
+                                                                                chain[9]      1 1.0ms
+                                                                               chain[15]      1 1.0ms
+                                                                               chain[16]      1 0.9ms
+                                                                               chain[18]      1 0.9ms
+                                                                               chain[12]      1 0.9ms
+                                                                                chain[8]      1 0.9ms
+                                                                 $PACKER_VCC_NET$legal$3      1 0.8ms
+                                                                                chain[1]      1 0.8ms
+                                                                                    a[3]      1 0.8ms
+                                                                                chain[4]      1 0.7ms
+                                                                                chain[3]      1 0.7ms
+                                                                              acc_out[1]      1 0.7ms
+                                                                              acc_out[0]      1 0.7ms
+                                                                               chain[13]      1 0.7ms
+                                                                               chain[17]      1 0.6ms
+                                                                $PACKER_GND_NET$legal$11      1 0.6ms
+                                                                $PACKER_GND_NET$legal$15      1 0.5ms
+                                                                    $abc$20389$aiger$i29      0 0.5ms
+                                                                               chain[19]      7 0.1ms
+                                                                    $abc$20389$aiger$o38      1 0.1ms
+                                                    $auto$clkbufmap.cc:269:execute$20415      1 0.0ms
+                                                                                 led_r23      1 0.0ms
+                                                                           a[3]$legal$13      1 0.0ms
+                                                                 $PACKER_GND_NET$legal$7      1 0.0ms
+                                                            $abc$20389$aiger$o36$legal$1      1 0.0ms
+                                                                            a[2]$legal$9      1 0.0ms
+                                                                    $abc$20389$aiger$i36      0 0.0ms
+                                                                            a[1]$legal$5      1 0.0ms
+                                                                    $abc$20389$aiger$i33      0 0.0ms
+                                                                    $abc$20389$aiger$i34      0 0.0ms
+                                                                                 led_t23      1 0.0ms
+                                                                    $abc$20389$aiger$i35      0 0.0ms
+                                                                         $PACKER_VCC_NET     11 0.0ms
+                                                                         $PACKER_GND_NET      3 0.0ms
+Info: Router2 time 28.37s
+Info: Routing $PACKER_VCC_NET connections...
+Info:     $PACKER_VCC_NET: 11/11 sinks bridged (0 left to main router; max BFS 30)
+Info: Routing $PACKER_GND_NET connections...
+Info:     $PACKER_GND_NET: 3/3 sinks bridged (0 left to main router; max BFS 160)
+Info: Running post-routing legalisation...
+Warning: timing analysis: 21 combinational loop(s) present in the netlist (commonly from abc9 mapped-network reintegration).  They are ignored by default: loops do not change the bitstream, but a genuine feedback path is a design error.  If unintended, re-synthesize without -abc9; set timing/ignoreLoops=false to make the timing analysis fail instead.
+
+Info: Critical path report for clock 'chain[19]' (posedge -> posedge):
+Info: curr total
+Info:  0.1  0.1  Source $auto$ff.cc:337:slice$1202.Q
+Info:  0.0  0.1    Net a[0] budget 0.000000 ns (10,13) -> (10,13)
+Info:                Sink $abc$20389$lut$not$aiger20388$23.A3
+Info:  0.1  0.2  Source $abc$20389$lut$not$aiger20388$23.O6
+Info:  0.2  0.4    Net $abc$20389$aiger$o36 budget 0.000000 ns (10,13) -> (10,13)
+Info:                Sink $abc$20389$aiger$o36$LUT$2.A3
+Info:  0.1  0.5  Source $abc$20389$aiger$o36$LUT$2.O6
+Info:  0.0  0.5    Net $abc$20389$aiger$o36$legal$1 budget 4.667000 ns (10,13) -> (10,13)
+Info:                Sink $auto$alumacc.cc:578:replace_alu$1193.genblk1.slice[0].genblk1.carry4.S0
+Info:  0.6  1.1  Source $auto$alumacc.cc:578:replace_alu$1193.genblk1.slice[0].genblk1.carry4.O3
+Info:  0.0  1.1    Net $abc$20389$aiger$o30 budget 4.742000 ns (10,13) -> (10,13)
+Info:                Sink $auto$ff.cc:337:slice$1205.D
+Info:  0.1  1.2  Setup $auto$ff.cc:337:slice$1205.D
+Info: 1.0 ns logic, 0.2 ns routing
+
+Info: Max frequency for clock 'chain[19]': 829.88 MHz (PASS at 50.00 MHz)
+
+Info: Slack histogram:
+Info:  legend: * represents 1 endpoint(s)
+Info:          + represents [1,1) endpoint(s)
+Info: [ 18795,  18838) |* 
+Info: [ 18838,  18881) |* 
+Info: [ 18881,  18924) | 
+Info: [ 18924,  18967) | 
+Info: [ 18967,  19010) |* 
+Info: [ 19010,  19053) | 
+Info: [ 19053,  19096) |* 
+Info: [ 19096,  19139) | 
+Info: [ 19139,  19182) | 
+Info: [ 19182,  19225) | 
+Info: [ 19225,  19268) |* 
+Info: [ 19268,  19311) | 
+Info: [ 19311,  19354) | 
+Info: [ 19354,  19397) | 
+Info: [ 19397,  19440) | 
+Info: [ 19440,  19483) | 
+Info: [ 19483,  19526) | 
+Info: [ 19526,  19569) | 
+Info: [ 19569,  19612) | 
+Info: [ 19612,  19655) |* 
+Warning: timing analysis: 21 combinational loop(s) present in the netlist (commonly from abc9 mapped-network reintegration).  They are ignored by default: loops do not change the bitstream, but a genuine feedback path is a design error.  If unintended, re-synthesize without -abc9; set timing/ignoreLoops=false to make the timing analysis fail instead.
+Info: Report written to pnr_report.json.
+
+20 warnings, 0 errors
